@@ -19,12 +19,13 @@
       --outline: #898078;
       --line: #e5ded8;
       --error: #a42a1f;
-      --material: #ba7359;
+      --material: #5f8a75;
       --electricity: #c49b52;
       --amortization: #796a96;
       --maintenance: #647f92;
       --adjustment: #8c785b;
-      --labor: #a66a85;
+      --preparation: #a66282;
+      --pieceLabor: #a77862;
       font-family: "Segoe UI", system-ui, sans-serif;
       color: var(--ink);
       background: var(--background);
@@ -106,10 +107,10 @@
     .price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
     .price-card { padding: 0; overflow: clip; }
     .price-hero {
-      --hero-surface: #faf0e9;
-      --hero-ink: #553626;
-      --hero-muted: #705344;
-      --ring-empty: #e8d8cc;
+      --hero-surface: #e9f2ec;
+      --hero-ink: #2e4c3c;
+      --hero-muted: #4c6658;
+      --ring-empty: #d5e5d9;
       padding: 18px clamp(14px, 1.65vw, 23px) 15px; background: var(--hero-surface); color: var(--hero-ink);
       text-align: center;
     }
@@ -251,9 +252,12 @@
           <details id="labor-fields">
             <summary>Manuálna práca</summary>
             <div class="fields">
-              <div class="field"><label for="labor-minutes">Čas práce</label><div class="control"><input id="labor-minutes" inputmode="decimal" placeholder="0" aria-describedby="labor-minutes-unit"><span class="unit" id="labor-minutes-unit">min</span></div></div>
+              <div class="field"><label for="preparation-minutes">Príprava spolu</label><div class="control"><input id="preparation-minutes" inputmode="decimal" placeholder="0" aria-describedby="preparation-unit"><span class="unit" id="preparation-unit">min</span></div></div>
+              <div class="field"><label for="piece-minutes">Práca na 1 kus</label><div class="control"><input id="piece-minutes" inputmode="decimal" placeholder="0" aria-describedby="piece-minutes-unit"><span class="unit" id="piece-minutes-unit">min</span></div></div>
+              <div class="field"><label for="quantity">Počet kusov</label><div class="control"><input id="quantity" inputmode="numeric" value="1" placeholder="1" aria-describedby="quantity-hint"></div></div>
               <div class="field"><label for="labor-rate">Hodinová sadzba práce</label><div class="control"><input id="labor-rate" inputmode="decimal" placeholder="0" aria-describedby="labor-rate-unit"><span class="unit" id="labor-rate-unit">€/h</span></div></div>
             </div>
+            <p class="field-hint" id="quantity-hint">Počet kusov sa používa iba pri práci na kusoch.</p>
           </details>
         </div>
       </section>
@@ -315,7 +319,8 @@
       <div class="help-content" id="help-content" role="region" aria-label="Návod" tabindex="0">
         <section>
           <h3>Vstupy tlače</h3>
-          <p>Zadaj názov výtlačku, hmotnosť filamentu a čas tlače. Ak vyplníš <strong>Cost z PrusaSlicera</strong>, táto suma sa použije ako cena materiálu. Čas a hodinovú sadzbu manuálnej práce môžeš doplniť pod vstupmi tlače.</p>
+          <p>Zadaj názov výtlačku, hmotnosť filamentu a čas tlače. Ak vyplníš <strong>Cost z PrusaSlicera</strong>, táto suma sa použije ako cena materiálu.</p>
+          <p>V časti <strong>Manuálna práca</strong> zadaj prípravu raz za celú zákazku. Čas práce na jeden kus sa vynásobí počtom kusov. Na obe položky platí rovnaká hodinová sadzba. Hmotnosť a čas tlače zadávaj za celú zákazku.</p>
         </section>
         <section>
           <h3>Import súborov</h3>
@@ -357,14 +362,16 @@
       const electricity = hours * electricityRate;
       const amortization = hours * amortizationRate;
       const maintenance = hours * maintenanceRate;
-      const labor = job.laborMinutes / 60 * job.laborRate;
+      // Preparation is charged once per order. Per-piece labor uses the entered quantity, independent of the imported file count.
+      const preparation = job.preparationMinutes / 60 * job.laborRate;
+      const pieceLabor = job.pieceMinutes / 60 * job.laborRate * job.quantity;
       const hobby = material + electricity + amortization + maintenance;
-      const commercial = material + hours * config.commercialRate + labor;
+      const commercial = material + hours * config.commercialRate + preparation + pieceLabor;
       // The configured print rate replaces the hobby machine rate. The price table shows only their difference as the surcharge.
       const rateDifference = config.commercialRate - hobbyRate;
       const rateTolerance = Number.EPSILON * Math.max(config.commercialRate, hobbyRate);
       const adjustment = Math.abs(rateDifference) <= rateTolerance ? 0 : hours * rateDifference;
-      return { material, electricity, amortization, maintenance, labor, hobbyRate, hobby, commercial, adjustment };
+      return { material, electricity, amortization, maintenance, preparation, pieceLabor, hobbyRate, hobby, commercial, adjustment };
     }
 
     function nonnegativeNumber(text) {
@@ -549,15 +556,17 @@
     ];
     const types = {
       material: "Materiál", electricity: "Elektrina", amortization: "Amortizácia",
-      maintenance: "Údržba", adjustment: "Odmena za tlač", labor: "Manuálna práca"
+      maintenance: "Údržba", adjustment: "Odmena za tlač", preparation: "Príprava", pieceLabor: "Práca na kusoch"
     };
     const baseParts = ["material", "electricity", "amortization", "maintenance"];
     const costBreakdowns = {
       hobby: baseParts,
-      commercial: [...baseParts, "adjustment", "labor"]
+      commercial: [...baseParts, "adjustment", "preparation", "pieceLabor"]
     };
     const rows = {};
-    const jobNumbers = ["grams", "direct-cost", "hours", "minutes", "labor-minutes", "labor-rate"];
+    const laborInputs = ["preparation-minutes", "piece-minutes", "labor-rate"];
+    const jobNumbers = ["grams", "direct-cost", "hours", "minutes", ...laborInputs, "quantity"];
+    const integerInputs = ["minutes", "hours", "quantity"];
     let config = { ...DEFAULTS };
     let storageAvailable = true;
     let activeImport = 0;
@@ -650,11 +659,11 @@
       for (const id of jobNumbers) {
         const field = get(id);
         const entered = Boolean(field.value.trim()) && !(id === "grams" && directEntered);
-        hasInput ||= entered;
+        hasInput ||= entered && id !== "quantity";
         const value = entered ? nonnegativeNumber(field.value) : null;
         const bad = entered && (value === null ||
-          ((id === "minutes" || id === "hours") && !Number.isSafeInteger(value)) ||
-          (id === "minutes" && value > 59));
+          (integerInputs.includes(id) && !Number.isSafeInteger(value)) ||
+          (id === "minutes" && value > 59) || (id === "quantity" && value < 1));
         if (bad) field.setAttribute("aria-invalid", "true");
         else field.removeAttribute("aria-invalid");
         invalid ||= bad;
@@ -662,7 +671,8 @@
       }
       return { invalid, hasInput, grams: values.grams ?? 0, directCost: values["direct-cost"],
         hours: values.hours ?? 0, minutes: values.minutes ?? 0,
-        laborMinutes: values["labor-minutes"] ?? 0, laborRate: values["labor-rate"] ?? 0 };
+        preparationMinutes: values["preparation-minutes"] ?? 0, pieceMinutes: values["piece-minutes"] ?? 0,
+        quantity: values.quantity ?? 1, laborRate: values["labor-rate"] ?? 0 };
     }
 
     function initializeBreakdowns() {
@@ -729,7 +739,8 @@
       }
       get("price-discount-note").hidden = !canShow || costs.adjustment >= 0;
       const note = get("result-note");
-      note.textContent = job.invalid ? "Skontroluj označené polia. Čas tlače zadaj v celých hodinách a v minútach od 0 do 59."
+      note.textContent = get("quantity").hasAttribute("aria-invalid") ? "Počet kusov musí byť celé číslo od 1."
+        : job.invalid ? "Skontroluj označené polia. Čas tlače zadaj v celých hodinách a v minútach od 0 do 59."
         : overflow ? "Zadané hodnoty sú mimo rozsahu výpočtu." : "";
       note.classList.toggle("error", job.invalid || overflow);
     }
@@ -745,6 +756,11 @@
         return item;
       }));
       list.hidden = !errors.length;
+    }
+
+    function resetLaborInputs() {
+      for (const id of laborInputs) get(id).value = "";
+      get("quantity").value = "1";
     }
 
     async function importFiles(selection) {
@@ -792,8 +808,7 @@
       get("direct-cost").value = "";
       get("hours").value = Math.floor(minutes / 60);
       get("minutes").value = minutes % 60;
-      get("labor-minutes").value = "";
-      get("labor-rate").value = "";
+      resetLaborInputs();
       const imported = batch ? `Do výpočtu zahrnuté súbory: ${importScope}.` : "Údaje o tlači načítané.";
       const plates = plateCount > loaded ? ` Počet podložiek: ${plateCount}.` : "";
       const rounded = seconds === minutes * 60 ? "" : " Celkový čas zaokrúhlený na minúty.";
@@ -820,8 +835,7 @@
       get("hours").value = "10";
       get("minutes").value = "0";
       get("direct-cost").value = "";
-      get("labor-minutes").value = "";
-      get("labor-rate").value = "";
+      resetLaborInputs();
       setImportStatus("");
       render();
     });
