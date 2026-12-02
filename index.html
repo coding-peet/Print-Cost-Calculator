@@ -61,33 +61,56 @@
     .button.filled { color: var(--on-primary); }
     .button.filled::before { background: var(--primary); }
     .button.filled:hover::before { background: #70341d; }
+    .button.neutral { color: #414a52; }
+    .button.neutral::before { background: #e7eaed; }
+    .button.neutral.outlined::before { background: #f7f8f9; border-color: #949da5; }
+    .button.neutral:hover::before { background: #dde2e6; }
     .button .icon { width: 18px; height: 18px; }
+    .language-flag { flex: 0 0 auto; width: 22px; height: 16px; border: 1px solid rgb(37 35 33 / 28%); border-radius: 3px; }
     .intro { padding-block: clamp(27px, 3.2vw, 44px) 24px; }
     h1 { font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.09; letter-spacing: -0.04em; }
     .intro p { margin-top: 12px; color: var(--muted); line-height: 1.55; }
     .workspace { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; padding-bottom: 40px; }
     .card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(16px, 2vw, 23px); }
     .card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .job-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
     h2 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.02em; }
     h3 { font-size: 0.975rem; }
     .stack { display: grid; gap: 15px; }
     .dropzone {
-      background: var(--surface-container); border: 1px dashed var(--outline); border-radius: 16px;
-      padding: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--on-primary-container);
+      background: #f0f2f4; border: 1px dashed #949da5; border-radius: 16px;
+      padding: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: #414a52;
     }
-    .dropzone.dragging { border-color: var(--primary); background: var(--primary-container); outline: 2px solid var(--primary); outline-offset: 2px; }
+    .file-drop-overlay {
+      position: fixed; inset: 0; z-index: 3; margin: 0; width: auto; height: auto; max-width: none; max-height: none;
+      padding: 20px; border: 0; background: rgb(43 53 62 / 24%); color: #35404a;
+      display: grid; place-items: center; pointer-events: none;
+    }
+    .file-drop-overlay::backdrop { background: transparent; }
+    .file-drop-message {
+      display: grid; justify-items: center; gap: 10px; width: min(100%, 380px); padding: clamp(20px, 5vw, 32px);
+      border: 2px dashed #8b969f; border-radius: 22px; background: #f5f7f9; text-align: center;
+    }
+    .file-drop-message .icon { width: 28px; height: 28px; }
+    .file-drop-message strong { font-size: 1.2rem; }
     .drop-label { flex: 1 1 140px; }
     .drop-label strong { display: block; font-size: 0.9rem; }
     .drop-label span, .field-hint, .status { color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
     .drop-label span { display: block; margin-top: 3px; }
     .status { overflow-wrap: anywhere; }
-    .import-feedback:has(.status:empty), .field-hint:empty { display: none; }
+    .import-feedback:has(.status:empty):has(.import-errors[hidden]), .field-hint:empty { display: none; }
     .import-errors { margin: 6px 0 0; padding-inline-start: 19px; color: var(--error); font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
     .import-errors li + li { margin-top: 4px; }
+    .batch-files { margin: 0; padding-inline-start: 20px; color: var(--muted); font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .batch-files li + li { margin-top: 5px; }
+    .batch-files .error { color: var(--error); }
+    .batch-file-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 3px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .error { color: var(--error); }
     fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
     legend { padding: 0; margin-bottom: 10px; font-size: 0.9375rem; font-weight: 700; }
     .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .job-identity { grid-template-columns: minmax(0, 1fr) minmax(94px, 0.44fr); }
     .field { display: grid; min-width: 0; gap: 6px; }
     .field label { font-size: 0.875rem; color: var(--ink); font-weight: 600; }
     .control { position: relative; display: flex; align-items: center; min-width: 0; }
@@ -99,13 +122,24 @@
     .control input[aria-invalid="true"] { border-color: var(--error); outline-color: var(--error); }
     .control input::placeholder { color: var(--muted); opacity: 1; }
     .control:has(.unit) input { padding-right: var(--unit-space, 3.2rem); }
+    .control:has(#direct-cost) { --unit-space: 2.1rem; }
     .unit { position: absolute; right: 11px; pointer-events: none; color: var(--muted); font-size: 0.875rem; white-space: nowrap; }
     .field-hint { margin-top: 6px; }
+    .field-error { color: var(--error); font-size: 0.875rem; line-height: 1.4; }
+    .summary-error { color: var(--error); font-size: 0.8125rem; font-weight: 600; }
+    .mobile-prices { display: none; justify-self: start; }
     details { border-top: 1px solid var(--line); padding-top: 4px; }
     summary { cursor: pointer; min-height: 48px; padding: 13px 3px; border-radius: 6px; font-weight: 700; }
     details[open] .fields { margin-block: 6px 4px; }
     .price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
     .price-card { padding: 0; overflow: clip; }
+    /* Share the summary row so wrapped captions and discount notes cannot shift one table below the other. */
+    @supports (grid-template-rows: subgrid) {
+      @media (min-width: 581px) {
+        .price-grid { row-gap: 0; align-items: stretch; }
+        .price-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+      }
+    }
     .price-hero {
       --hero-surface: #e9f2ec;
       --hero-ink: #2e4c3c;
@@ -123,6 +157,9 @@
     .price-hero h2 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
     .price-subtitle { color: var(--hero-muted); margin-top: 4px; font-size: 0.875rem; overflow-wrap: anywhere; }
     .price-subtitle:empty { display: none; }
+    .price-scope { margin-top: 5px; font-weight: 750; }
+    .provisional { padding-top: 10px; color: #794712; font-weight: 700; font-size: 0.875rem; }
+    .price-note { margin-top: 8px; color: var(--hero-muted); line-height: 1.4; font-size: 0.8125rem; }
     .price-rate { color: var(--hero-muted); margin-top: 8px; font-size: 0.875rem; font-weight: 650; }
     .donut {
       --segments: var(--ring-empty), var(--ring-empty);
@@ -137,12 +174,15 @@
     .total output { max-width: 100%; font-size: clamp(1rem, 2.2vw, 1.7rem); line-height: 1.06; letter-spacing: -0.045em; font-weight: 750; overflow-wrap: anywhere; }
     .price-body { padding: 11px clamp(12px, 1.65vw, 21px) 15px; }
     .price-body p { padding-top: 9px; color: var(--muted); font-size: 0.8125rem; line-height: 1.42; }
-    .breakdown { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    .offer-action { margin-top: 12px; }
+    .breakdown { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
     .breakdown td, .breakdown th { padding: 7px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
     .breakdown th { text-align: left; font-weight: 600; }
     .breakdown td { text-align: right; font-weight: 650; padding-inline-start: 9px; overflow-wrap: anywhere; }
     .breakdown thead th { color: var(--muted); font-size: 0.8125rem; }
     .breakdown thead th:not(:first-child) { text-align: right; padding-inline-start: 9px; }
+    .breakdown thead th:nth-child(2) { width: 10ch; }
+    .breakdown thead th:nth-child(3) { width: 7.5ch; }
     .breakdown td.share { color: var(--muted); font-weight: 500; white-space: nowrap; }
     .swatch { display: inline-block; width: 9px; height: 9px; margin-inline-end: 7px; border-radius: 50%; background: var(--swatch); }
     .result-note { margin-top: 12px; color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
@@ -155,29 +195,48 @@
     .dialog-note { font-size: 0.875rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
     .dialog-note.error { color: var(--error); }
     #help { overflow: hidden; }
-    #help-title:focus { outline: none; }
+    :is(#help-title, #settings-title, #quote-preview-title):focus { outline: none; }
     .help-inner { display: flex; flex-direction: column; max-height: calc(100dvh - 30px); }
     .help-content { display: grid; gap: 16px; margin-top: 18px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
     .help-content:focus-visible { outline-offset: -2px; }
     .help-content p { margin-top: 6px; color: var(--muted); line-height: 1.5; }
     .help-content .help-example { border-radius: 12px; padding: 10px 12px; background: var(--surface-container); color: var(--ink); }
     .help-footer { justify-content: flex-end; flex: 0 0 auto; }
+    #quote-preview::backdrop { background: var(--background); }
+    .offer { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #eaf0f7; color: #2e4159; }
+    .offer h3 { overflow-wrap: anywhere; }
+    .offer p { margin-top: 5px; }
+    .offer output { display: block; margin-top: 12px; font-size: 2rem; line-height: 1.1; font-weight: 750; overflow-wrap: anywhere; }
+    .offer-fields { margin-top: 16px; }
     output { font-variant-numeric: tabular-nums; }
     @media (max-width: 1020px) {
       .workspace { grid-template-columns: minmax(0, 1fr); max-width: 810px; margin-inline: auto; }
       .intro { max-width: 810px; margin-inline: auto; }
       .total output { font-size: 1.55rem; }
+      .mobile-prices { display: inline-flex; }
     }
     @media (max-width: 580px) {
       .price-grid { grid-template-columns: minmax(0, 1fr); }
+      .dropzone { padding: 9px 12px; }
+      .dropzone > .icon { display: none; }
+      .dropzone .button { order: -1; }
+      .drop-label strong { display: none; }
+    }
+    @media (max-width: 520px) {
+      .wide-label { display: none; }
+      .bar-actions .button { padding-inline: 12px; }
     }
     @media (max-width: 430px) {
       .bar-inner { min-height: 66px; gap: 12px; }
-      .wide-label { display: none; }
       .brand { gap: 8px; }
       .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
       .fields { gap: 12px; }
+      .card-header .job-actions .button { padding-inline: 11px; }
       dialog .fields { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 380px) {
+      .brand-mark { display: none; }
+      .brand { font-size: 0.875rem; }
     }
   </style>
 </head>
@@ -187,6 +246,21 @@
     <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4.4 1.6C12.8 12 12 12.5 12 14m0 3h.01"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h8m5 0h3M4 17h3m5 0h8M12 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0zM7 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z" /></symbol>
     <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></symbol>
+    <symbol id="flag-sk" viewBox="0 0 30 20">
+      <path fill="#fff" d="M0 0h30v20H0z"/>
+      <path fill="#0b4ea2" d="M0 6.67h30v13.33H0z"/>
+      <path fill="#ee1c25" d="M0 13.33h30V20H0z"/>
+      <path fill="#ee1c25" stroke="#fff" stroke-width=".55" d="M5.5 5h9v5.7c0 3.1-2 4.6-4.5 5.7-2.5-1.1-4.5-2.6-4.5-5.7z"/>
+      <path stroke="#fff" stroke-width=".95" d="M10 6.2v7m-2-5.6h4m-4.9 2.2h5.8"/>
+      <path fill="#0b4ea2" d="M6.2 12.5q1-1.8 2.3-.6 1.5-2.8 3 0 1.3-1.2 2.3.6-.8 1.9-3.8 3.3-3-1.4-3.8-3.3z"/>
+    </symbol>
+    <symbol id="flag-en" viewBox="0 0 30 20">
+      <path fill="#012169" d="M0 0h30v20H0z"/>
+      <path stroke="#fff" stroke-width="4" d="m0 0 30 20m0-20L0 20"/>
+      <path stroke="#c8102e" stroke-width="1.35" d="m0 .6 30 20M30 .6 0 20.6"/>
+      <path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"/>
+      <path stroke="#c8102e" stroke-width="3.3" d="M15 0v20M0 10h30"/>
+    </symbol>
   </svg>
   <header class="app-bar">
     <div class="shell bar-inner">
@@ -195,13 +269,17 @@
         <span>3D Printing Cost Calculator</span>
       </div>
       <div class="bar-actions">
-        <button class="button outlined" id="open-help" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Pomoc" title="Pomoc">
+        <button class="button outlined" id="open-help" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Pomoc" title="Pomoc" data-i18n-label="help" data-i18n-title="help">
           <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#icon-help"></use></svg>
-          <span class="wide-label">Pomoc</span>
+          <span class="wide-label" data-i18n="help">Pomoc</span>
         </button>
-        <button class="button outlined" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings" aria-label="Nastavenia" title="Nastavenia">
+        <button class="button outlined" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings" aria-label="Nastavenia" title="Nastavenia" data-i18n-label="settings" data-i18n-title="settings">
           <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#icon-settings"></use></svg>
-          <span class="wide-label">Nastavenia</span>
+          <span class="wide-label" data-i18n="settings">Nastavenia</span>
+        </button>
+        <button class="button outlined" id="toggle-language" type="button" aria-label="Prepnúť na angličtinu" title="Prepnúť na angličtinu">
+          <svg class="language-flag" aria-hidden="true"><use id="language-flag" href="#flag-sk"></use></svg>
+          <span class="wide-label" id="language-code" aria-hidden="true">SK</span>
         </button>
       </div>
     </div>
@@ -209,105 +287,159 @@
 
   <main class="shell">
     <div class="intro">
-      <h1>Koľko stojí výtlačok?</h1>
-      <p>Zadaj spotrebu a čas tlače alebo ich načítaj zo súboru.</p>
+      <h1 data-i18n="headline">Koľko stojí výtlačok?</h1>
+      <p data-i18n="intro">Zadaj spotrebu a čas tlače alebo ich načítaj zo súboru.</p>
     </div>
     <div class="workspace">
       <section class="card" aria-labelledby="inputs-title">
         <div class="card-header">
-          <h2 id="inputs-title">Vstupy tlače</h2>
-          <button class="button outlined" id="load-example" type="button">Načítať príklad</button>
+          <h2 id="inputs-title" data-i18n="printInputs">Vstupy tlače</h2>
+          <div class="job-actions">
+            <button class="button neutral" id="new-job" type="button" data-i18n="newJob">Nová zákazka</button>
+            <button class="button outlined neutral" id="load-example" type="button" data-i18n="loadExample">Načítať príklad</button>
+          </div>
         </div>
         <div class="stack">
-          <div class="dropzone" id="dropzone">
+          <div class="dropzone">
             <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-upload"></use></svg>
-            <div class="drop-label"><strong>Presuň sem súbory</strong><span>Jeden alebo viac súborov 3MF či .gcode</span></div>
-            <button type="button" class="button" id="choose-file">Vybrať súbory</button>
+            <div class="drop-label"><strong data-i18n="dropAnywhere">Presuň súbory kamkoľvek na stránku</strong><span data-i18n="newJobFormats">3MF alebo textový .gcode pre novú zákazku</span></div>
+            <button type="button" class="button neutral" id="choose-file" data-i18n="chooseFiles">Vybrať súbory</button>
             <input type="file" id="file-input" accept=".3mf,.gcode" multiple hidden>
           </div>
+          <div class="job-actions" id="job-tools" hidden>
+            <button class="button outlined neutral" type="button" id="add-files" data-i18n="addFiles" hidden>Doplniť súbory</button>
+            <button class="button outlined neutral" type="button" id="use-file-totals" data-i18n="useFileTotals" hidden>Použiť súčty súborov</button>
+            <button class="button outlined neutral" type="button" id="keep-manual" data-i18n="keepManual" hidden>Použiť ručné údaje</button>
+            <button class="button outlined neutral" type="button" id="resume-job" data-i18n="resumeJob" hidden>Pokračovať v predošlej zákazke</button>
+            <button class="button outlined neutral" type="button" id="undo-job" hidden>Vrátiť zmenu</button>
+          </div>
           <div class="import-feedback">
-            <p id="import-status" class="status" role="status"></p>
+            <p id="import-status" class="status"></p>
             <ul id="import-errors" class="import-errors" hidden></ul>
           </div>
+          <details id="batch-details" hidden>
+            <summary id="batch-title">Súbory v zákazke</summary>
+            <ul id="batch-files" class="batch-files"></ul>
+          </details>
 
-          <div class="field">
-            <label for="print-name">Názov výtlačku</label>
-            <div class="control"><input id="print-name" placeholder="Napr. držiak na stenu" maxlength="150"></div>
-          </div>
-          <fieldset aria-describedby="material-hint">
-            <legend>Materiál</legend>
-            <div class="fields">
-              <div class="field"><label for="grams">Hmotnosť filamentu</label><div class="control"><input id="grams" inputmode="decimal" placeholder="0" aria-describedby="grams-unit"><span class="unit" id="grams-unit">g</span></div></div>
-              <div class="field"><label for="direct-cost">Cost z PrusaSlicera</label><div class="control"><input id="direct-cost" inputmode="decimal" placeholder="Voliteľné" aria-describedby="direct-cost-unit"><span class="unit" id="direct-cost-unit">€</span></div></div>
+          <div class="fields job-identity">
+            <div class="field">
+              <label for="print-name" data-i18n="printName">Názov výtlačku</label>
+              <div class="control"><input id="print-name" placeholder="Napr. držiak na stenu" data-i18n-placeholder="printNamePlaceholder" maxlength="150"></div>
             </div>
-            <p id="material-hint" class="field-hint">Vyplnená hodnota Cost má prednosť pred hmotnosťou.</p>
+            <div class="field"><label for="quantity" data-i18n="batchQuantity">Kusy v dávke</label><div class="control"><input id="quantity" inputmode="numeric" value="1" placeholder="1" aria-describedby="quantity-hint"></div></div>
+          </div>
+          <a class="button outlined neutral mobile-prices" href="#unit-price" data-i18n="unitPrice">Ponuka za kus</a>
+          <fieldset aria-describedby="material-hint">
+            <legend data-i18n="material">Materiál</legend>
+            <div class="fields">
+              <div class="field"><label for="grams" data-i18n="filamentWeight">Hmotnosť filamentu</label><div class="control"><input id="grams" inputmode="decimal" placeholder="0" aria-describedby="grams-unit"><span class="unit" id="grams-unit">g</span></div></div>
+              <div class="field"><label for="direct-cost" data-i18n="slicerCost">Cost z PrusaSlicera</label><div class="control"><input id="direct-cost" inputmode="decimal" placeholder="Voliteľné" data-i18n-placeholder="optional" aria-describedby="direct-cost-unit"><span class="unit" id="direct-cost-unit">€</span></div></div>
+            </div>
+            <p id="material-hint" class="field-hint" data-i18n="slicerCostHint">Vyplnená hodnota Cost má prednosť pred hmotnosťou.</p>
           </fieldset>
           <fieldset>
-            <legend>Čas tlače</legend>
+            <legend data-i18n="printTime">Čas tlače</legend>
             <div class="fields">
-              <div class="field"><label for="hours">Hodiny</label><div class="control"><input id="hours" inputmode="numeric" placeholder="0"><span class="unit" aria-hidden="true">h</span></div></div>
-              <div class="field"><label for="minutes">Minúty</label><div class="control"><input id="minutes" inputmode="numeric" placeholder="0"><span class="unit" aria-hidden="true">min</span></div></div>
+              <div class="field"><label for="hours" data-i18n="hours">Hodiny</label><div class="control"><input id="hours" inputmode="numeric" placeholder="0"><span class="unit" aria-hidden="true">h</span></div></div>
+              <div class="field"><label for="minutes" data-i18n="minutes">Minúty</label><div class="control"><input id="minutes" inputmode="numeric" placeholder="0"><span class="unit" aria-hidden="true">min</span></div></div>
             </div>
+            <p class="field-hint" id="quantity-hint">Hmotnosť a čas tlače zadaj za celú tlačovú dávku.</p>
           </fieldset>
           <details id="labor-fields">
-            <summary>Manuálna práca</summary>
+            <summary><span data-i18n="manualLabour">Manuálna práca</span> <span class="summary-error" id="labor-error" data-i18n="checkFields" hidden>· skontroluj polia</span></summary>
             <div class="fields">
-              <div class="field"><label for="preparation-minutes">Príprava spolu</label><div class="control"><input id="preparation-minutes" inputmode="decimal" placeholder="0" aria-describedby="preparation-unit"><span class="unit" id="preparation-unit">min</span></div></div>
-              <div class="field"><label for="piece-minutes">Práca na 1 kus</label><div class="control"><input id="piece-minutes" inputmode="decimal" placeholder="0" aria-describedby="piece-minutes-unit"><span class="unit" id="piece-minutes-unit">min</span></div></div>
-              <div class="field"><label for="quantity">Počet kusov</label><div class="control"><input id="quantity" inputmode="numeric" value="1" placeholder="1" aria-describedby="quantity-hint"></div></div>
-              <div class="field"><label for="labor-rate">Hodinová sadzba práce</label><div class="control"><input id="labor-rate" inputmode="decimal" placeholder="0" aria-describedby="labor-rate-unit"><span class="unit" id="labor-rate-unit">€/h</span></div></div>
+              <div class="field"><label for="preparation-minutes" data-i18n="totalSetup">Príprava spolu</label><div class="control"><input id="preparation-minutes" inputmode="decimal" placeholder="0" aria-describedby="preparation-unit"><span class="unit" id="preparation-unit">min</span></div></div>
+              <div class="field"><label for="piece-minutes" data-i18n="pieceLabour">Práca na 1 kus</label><div class="control"><input id="piece-minutes" inputmode="decimal" placeholder="0" aria-describedby="piece-minutes-unit"><span class="unit" id="piece-minutes-unit">min</span></div></div>
+              <div class="field"><label for="labor-rate" data-i18n="hourlyLabourRate">Hodinová sadzba práce</label><div class="control"><input id="labor-rate" inputmode="decimal" placeholder="0" aria-describedby="labor-rate-unit"><span class="unit" id="labor-rate-unit">€/h</span></div></div>
+              <div class="field"><label for="order-quantity" data-i18n="plannedQuantity">Plánovaný počet kusov</label><div class="control"><input id="order-quantity" inputmode="numeric" placeholder="1" aria-describedby="order-quantity-hint"></div></div>
             </div>
-            <p class="field-hint" id="quantity-hint">Počet kusov sa používa iba pri práci na kusoch.</p>
+            <p class="field-hint" id="order-quantity-hint" data-i18n="plannedQuantityHint">Príprava sa delí týmto počtom. Prázdne pole použije počet kusov v tlačovej dávke.</p>
           </details>
         </div>
       </section>
 
-      <section aria-label="Prehľad ceny">
+      <section id="prices" tabindex="-1" aria-label="Prehľad ceny" data-i18n-label="priceOverview">
         <div class="price-grid">
           <article class="card price-card" aria-labelledby="hobby-title">
             <div class="price-hero">
-              <h2 id="hobby-title">Cena hobby</h2>
+              <h2 id="hobby-title" data-i18n="hobbyCost">Cena hobby</h2>
+              <p class="price-scope" id="hobby-scope">Za 1 kus</p>
               <p class="price-subtitle" id="hobby-subtitle"></p>
-              <div class="donut" id="hobby-donut"><div class="total"><output id="hobby-price" aria-labelledby="hobby-title" aria-live="off">—</output></div></div>
+              <div class="donut" id="hobby-donut"><div class="total"><output id="hobby-price" aria-labelledby="hobby-title hobby-scope" aria-live="off">—</output></div></div>
+              <p class="provisional" id="hobby-provisional" hidden></p>
+              <p class="price-note" id="hobby-batch-total" hidden></p>
               <p class="price-rate" id="hobby-rate"></p>
             </div>
             <div class="price-body">
-              <table class="breakdown" aria-label="Rozpis ceny hobby">
-                <thead><tr><th scope="col">Položka</th><th scope="col">Cena</th><th scope="col">Podiel</th></tr></thead>
+              <table class="breakdown" aria-label="Rozpis ceny hobby za kus" data-i18n-label="hobbyBreakdown">
+                <thead><tr><th scope="col" data-i18n="item">Položka</th><th scope="col" data-i18n="price">Cena</th><th scope="col" data-i18n="share">Podiel</th></tr></thead>
                 <tbody id="hobby-breakdown"></tbody>
               </table>
             </div>
           </article>
-          <article class="card price-card commercial" aria-labelledby="commercial-title">
+          <article class="card price-card commercial" id="unit-price" tabindex="-1" aria-labelledby="commercial-title commercial-scope">
             <div class="price-hero">
-              <h2 id="commercial-title">Cena</h2>
+              <h2 id="commercial-title" data-i18n="price">Cena</h2>
+              <p class="price-scope" id="commercial-scope">Za 1 kus</p>
               <p class="price-subtitle" id="commercial-subtitle"></p>
-              <div class="donut" id="commercial-donut"><div class="total"><output id="commercial-price" aria-labelledby="commercial-title" aria-live="off">—</output></div></div>
+              <div class="donut" id="commercial-donut"><div class="total"><output id="commercial-price" aria-labelledby="commercial-title commercial-scope" aria-live="off">—</output></div></div>
+              <p class="provisional" id="commercial-provisional" hidden></p>
+              <p class="price-note" id="price-discount-note" hidden>Podiely v grafe sú pred zľavou.</p>
               <p class="price-rate" id="commercial-rate"></p>
             </div>
             <div class="price-body">
-              <table class="breakdown" aria-label="Rozpis ceny">
-                <thead><tr><th scope="col">Položka</th><th scope="col">Cena</th><th scope="col">Podiel</th></tr></thead>
+              <table class="breakdown" aria-label="Rozpis ceny za jeden kus" data-i18n-label="unitBreakdown">
+                <thead><tr><th scope="col" data-i18n="item">Položka</th><th scope="col" data-i18n="price">Cena</th><th scope="col" id="commercial-share-label">Podiel</th></tr></thead>
                 <tbody id="commercial-breakdown"></tbody>
               </table>
-              <p id="price-discount-note" hidden>Podiely v grafe vychádzajú z ceny pred zľavou.</p>
+              <button class="button outlined neutral offer-action" id="open-offer" type="button" aria-haspopup="dialog" aria-controls="quote-preview" data-i18n="quotePreview" hidden>Náhľad ponuky</button>
             </div>
           </article>
         </div>
-        <p class="result-note" id="result-note" role="status"></p>
+        <p class="result-note" id="result-note"></p>
       </section>
     </div>
   </main>
+  <p class="visually-hidden" id="announcement" role="status" aria-atomic="true"></p>
+
+  <div class="file-drop-overlay" id="file-drop-overlay" popover="manual" hidden aria-hidden="true">
+    <div class="file-drop-message">
+      <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-upload"></use></svg>
+      <strong data-i18n="dropNewJob">Pusť súbory pre novú zákazku</strong>
+      <span data-i18n="fileFormats">3MF alebo textový .gcode</span>
+    </div>
+  </div>
+
+  <dialog id="quote-preview" aria-labelledby="quote-preview-title">
+    <div class="dialog-inner">
+      <h2 id="quote-preview-title" tabindex="-1" data-i18n="quotePreview" autofocus>Náhľad ponuky</h2>
+      <div class="offer">
+        <h3 id="offer-name">3D tlač</h3>
+        <p id="offer-quantity"></p>
+        <output id="offer-unit" aria-live="off"></output>
+        <p class="provisional" id="offer-provisional" hidden></p>
+      </div>
+      <form method="dialog">
+        <div class="field offer-fields">
+          <label for="offer-label" data-i18n="quoteName">Názov v ponuke</label>
+          <div class="control"><input id="offer-label" maxlength="150" placeholder="3D tlač" data-i18n-placeholder="genericPrintName"></div>
+        </div>
+        <div class="dialog-footer help-footer"><button class="button filled" id="close-offer" value="done" data-i18n="done">Hotovo</button></div>
+      </form>
+    </div>
+  </dialog>
 
   <dialog id="settings" aria-labelledby="settings-title">
     <div class="dialog-inner">
-      <h2 id="settings-title">Nastavenia kalkulačky</h2>
+      <h2 id="settings-title" tabindex="-1" data-i18n="calculatorSettings" autofocus>Nastavenia kalkulačky</h2>
       <p id="storage-note" class="dialog-note" role="status"></p>
+      <p id="settings-announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
       <div id="settings-fields" class="fields"></div>
       <p id="exact-hobby-rate" class="dialog-note"></p>
       <div class="dialog-footer">
-        <button class="button outlined" id="reset-settings" type="button">Obnoviť predvolené</button>
-        <button class="button filled" id="close-settings" type="button" autofocus>Hotovo</button>
+        <button class="button outlined" id="reset-settings" type="button" data-i18n="resetDefaults">Obnoviť predvolené</button>
+        <button class="button filled" id="close-settings" type="button" data-i18n="done">Hotovo</button>
       </div>
     </div>
   </dialog>
@@ -315,34 +447,236 @@
   <!-- Built-in help stays available when index.html is opened offline. -->
   <dialog id="help" aria-labelledby="help-title">
     <div class="dialog-inner help-inner">
-      <h2 id="help-title" tabindex="-1" autofocus>Ako používať kalkulačku</h2>
-      <div class="help-content" id="help-content" role="region" aria-label="Návod" tabindex="0">
+      <h2 id="help-title" tabindex="-1" data-i18n="howToUse" autofocus>Ako používať kalkulačku</h2>
+      <div class="help-content" id="help-content" role="region" aria-label="Návod" data-i18n-label="guide" tabindex="0">
         <section>
-          <h3>Vstupy tlače</h3>
-          <p>Zadaj názov výtlačku, hmotnosť filamentu a čas tlače. Ak vyplníš <strong>Cost z PrusaSlicera</strong>, táto suma sa použije ako cena materiálu.</p>
-          <p>V časti <strong>Manuálna práca</strong> zadaj prípravu raz za celú zákazku. Čas práce na jeden kus sa vynásobí počtom kusov. Na obe položky platí rovnaká hodinová sadzba. Hmotnosť a čas tlače zadávaj za celú zákazku.</p>
+          <h3 data-i18n="printInputs">Vstupy tlače</h3>
+          <p data-i18n-html="helpInputs">Zadaj názov výtlačku a počet fyzických kusov v tlačovej dávke. Hmotnosť, čas a prípadnú hodnotu <strong>Cost z PrusaSlicera</strong> zadaj za túto dávku. Vyplnený Cost má prednosť pred hmotnosťou.</p>
+          <p data-i18n-html="helpLabour">V časti <strong>Manuálna práca</strong> zadaj prípravu spolu, prácu na jeden kus a hodinovú sadzbu. Plánovaný počet kusov určuje, medzi koľko kusov sa rozdelí príprava. Ak ho necháš prázdny, použije sa počet kusov v dávke. Pri bezplatnej práci zadaj sadzbu 0.</p>
         </section>
         <section>
-          <h3>Import súborov</h3>
-          <p>Presuň alebo vyber jeden či viac súborov 3MF alebo textových .gcode. Kalkulačka sčíta hmotnosť a čas z načítaných súborov a celkový čas zaokrúhli na minúty. Ak v 3MF chýbajú údaje o tlači, v PrusaSliceri projekt naslicuj a exportuj textový .gcode.</p>
-          <p>Import súbory iba číta. Pri neúplnej dávke uvidíš počet zahrnutých súborov aj dôvod pri každom vynechanom súbore.</p>
+          <h3 data-i18n="importFilesTitle">Import súborov</h3>
+          <p data-i18n-html="helpImport">Presuň súbory kamkoľvek na stránku alebo klikni na <strong>Vybrať súbory</strong>. Tým začneš novú zákazku. <strong>Doplniť súbory</strong> pridá ďalšie 3MF alebo textové .gcode k aktuálnej dávke a zachová počet kusov aj prácu.</p>
+          <p data-i18n-html="helpBatch">Import súbory iba číta. Kalkulačka sčíta hmotnosť a čas a celkový čas zaokrúhli na minúty. V zozname môžeš každý súbor nahradiť alebo odobrať. Ak v 3MF chýbajú údaje o tlači, naslicuj ho v PrusaSliceri a nahraď textovým .gcode. Pri neúplnej dávke sú ceny predbežné. Ručne upravené údaje zostanú pri zmene dávky. Ak chceš vypočítať cenu zo súborov, použi <strong>Použiť súčty súborov</strong>.</p>
+          <p data-i18n-html="helpNewJob"><strong>Nová zákazka</strong> vymaže vstupy a dávku. Poslednú akciu môžeš vrátiť do ďalšej ručnej úpravy vstupov.</p>
         </section>
         <section>
-          <h3>Cena hobby a Cena</h3>
-          <p><strong>Cena hobby</strong> pokrýva materiál, elektrinu, amortizáciu tlačiarne a rezervu na údržbu. Náklady na tlačiareň a rezervu kalkulačka rozpočíta podľa predpokladanej životnosti tlačiarne.</p>
-          <p><strong>Cena</strong> zahŕňa cenu hobby, odmenu za tlač a prípadnú manuálnu prácu. Odmena za tlač = (nastavená sadzba za tlač − hobby sadzba) × čas tlače. Pri nižšej nastavenej sadzbe sa zobrazí zľava.</p>
-          <p class="help-example">Pri predvolených nastaveniach stojí 100 g a 10 h tlače <strong>3,075 € hobby</strong>. S odmenou 1,425 € je výsledná cena <strong>4,50 €</strong> bez manuálnej práce.</p>
+          <h3 data-i18n="helpPricesTitle">Cena hobby a Cena</h3>
+          <p data-i18n-html="helpHobby"><strong>Cena hobby</strong> rozpočíta materiál, elektrinu, amortizáciu a údržbu tlačiarne na jeden kus z dávky. Súčet za celú dávku je pod grafom.</p>
+          <p data-i18n-html="helpUnit"><strong>Cena</strong> sa zobrazuje za jeden kus. Náklady tlače a odmena sa delia počtom kusov v dávke, príprava plánovaným počtom v objednávke. K tomu sa pripočíta práca na jednom kuse. Pri rôznych výtlačkoch v dávke je cena tlače priemer za kus.</p>
+          <p data-i18n="helpPrintFee">Odmena za tlač = (nastavená sadzba za tlač − hobby sadzba) × čas tlače. Pri nižšej nastavenej sadzbe sa zobrazí zľava.</p>
+          <p class="help-example" data-i18n-html="helpExample">Pri predvolených nastaveniach stojí 100 g a 10 h tlače <strong>3,075 € hobby</strong>. Pri jednom kuse a bez manuálnej práce je výsledná cena <strong>4,50 €</strong>.</p>
         </section>
         <section>
-          <h3>Nastavenia a uloženie</h3>
-          <p>Nastavenia si prehliadač pamätá lokálne. V dialógu <strong>Nastavenia</strong> ich môžeš obnoviť tlačidlom <strong>Obnoviť predvolené</strong>. Vstupy a importované súbory zostávajú iba v otvorenej stránke.</p>
+          <h3 data-i18n="helpSettingsTitle">Nastavenia a uloženie</h3>
+          <p data-i18n-html="helpSettings">Nastavenia si prehliadač pamätá lokálne. V dialógu <strong>Nastavenia</strong> ich môžeš obnoviť tlačidlom <strong>Obnoviť predvolené</strong>. Vstupy a importované súbory zostávajú iba v otvorenej stránke.</p>
         </section>
       </div>
       <form class="dialog-footer help-footer" method="dialog">
-        <button class="button filled" type="submit" id="close-help">Hotovo</button>
+        <button class="button filled" type="submit" id="close-help" data-i18n="done">Hotovo</button>
       </form>
     </div>
   </dialog>
+
+  <script id="localization">
+    "use strict";
+
+    const translations = {
+      switchLanguage: ["Jazyk: slovenčina. Prepnúť na angličtinu.", "Language: English. Switch to Slovak."],
+      languageChanged: ["Rozhranie je teraz po slovensky.", "The interface is now in English."],
+      help: ["Pomoc", "Help"],
+      settings: ["Nastavenia", "Settings"],
+      headline: ["Koľko stojí výtlačok?", "How much does a print cost?"],
+      intro: ["Zadaj spotrebu a čas tlače alebo ich načítaj zo súboru.", "Enter the filament use and print time, or load them from a file."],
+      printInputs: ["Vstupy tlače", "Print inputs"],
+      newJob: ["Nová zákazka", "New job"],
+      loadExample: ["Načítať príklad", "Load example"],
+      dropAnywhere: ["Presuň súbory kamkoľvek na stránku", "Drop files anywhere on the page"],
+      newJobFormats: ["3MF alebo textový .gcode pre novú zákazku", "3MF or text G-code for a new job"],
+      chooseFiles: ["Vybrať súbory", "Choose files"],
+      addFiles: ["Doplniť súbory", "Add files"],
+      useFileTotals: ["Použiť súčty súborov", "Use file totals"],
+      keepManual: ["Použiť ručné údaje", "Use manual values"],
+      resumeJob: ["Pokračovať v predošlej zákazke", "Resume previous job"],
+      printName: ["Názov výtlačku", "Print name"],
+      printNamePlaceholder: ["Napr. držiak na stenu", "E.g. wall mount"],
+      batchQuantity: ["Kusy v dávke", "Batch quantity"],
+      unitPrice: ["Ponuka za kus", "Quote per piece"],
+      material: ["Materiál", "Material"],
+      filamentWeight: ["Hmotnosť filamentu", "Filament weight"],
+      slicerCost: ["Cost z PrusaSlicera", "Cost from PrusaSlicer"],
+      optional: ["Voliteľné", "Optional"],
+      slicerCostHint: ["Vyplnená hodnota Cost má prednosť pred hmotnosťou.", "A Cost value overrides the weight-based material cost."],
+      printTime: ["Čas tlače", "Print time"],
+      hours: ["Hodiny", "Hours"],
+      minutes: ["Minúty", "Minutes"],
+      manualLabour: ["Manuálna práca", "Manual labour"],
+      checkFields: ["· skontroluj polia", "· check inputs"],
+      totalSetup: ["Príprava spolu", "Total setup time"],
+      pieceLabour: ["Práca na 1 kus", "Labour per piece"],
+      hourlyLabourRate: ["Hodinová sadzba práce", "Hourly labour rate"],
+      plannedQuantity: ["Plánovaný počet kusov", "Planned order quantity"],
+      plannedQuantityHint: ["Príprava sa delí týmto počtom. Prázdne pole použije počet kusov v tlačovej dávke.", "Setup is divided by this quantity. Leave it blank to use the print batch quantity."],
+      priceOverview: ["Prehľad ceny", "Price overview"],
+      hobbyCost: ["Cena hobby", "Hobby cost"],
+      hobbyScopeMultiple: ["Za 1 kus z dávky {0} ks", "Per piece from a batch of {0}"],
+      hobbyBatchTotal: ["Celá tlačová dávka: {0}", "Whole print batch: {0}"],
+      hobbyBreakdown: ["Rozpis ceny hobby za kus", "Hobby cost breakdown per piece"],
+      unitBreakdown: ["Rozpis ceny za jeden kus", "Price breakdown per piece"],
+      item: ["Položka", "Item"],
+      price: ["Cena", "Price"],
+      share: ["Podiel", "Share"],
+      shareBeforeDiscount: ["Podiel pred zľavou", "Share before discount"],
+      quotePreview: ["Náhľad ponuky", "Quote preview"],
+      dropNewJob: ["Pusť súbory pre novú zákazku", "Drop files to start a new job"],
+      fileFormats: ["3MF alebo textový .gcode", "3MF or text G-code"],
+      quoteName: ["Názov v ponuke", "Name on quote"],
+      genericPrintName: ["3D tlač", "3D print"],
+      done: ["Hotovo", "Done"],
+      calculatorSettings: ["Nastavenia kalkulačky", "Calculator settings"],
+      resetDefaults: ["Obnoviť predvolené", "Restore defaults"],
+      howToUse: ["Ako používať kalkulačku", "How to use the calculator"],
+      guide: ["Návod", "Guide"],
+      importFilesTitle: ["Import súborov", "Importing files"],
+      helpPricesTitle: ["Cena hobby a Cena", "Hobby cost and price"],
+      helpSettingsTitle: ["Nastavenia a uloženie", "Settings and storage"],
+      helpInputs: [
+        "Zadaj názov výtlačku a počet fyzických kusov v tlačovej dávke. Hmotnosť, čas a prípadnú hodnotu <strong>Cost z PrusaSlicera</strong> zadaj za túto dávku. Vyplnený Cost má prednosť pred hmotnosťou.",
+        "Enter the print name and the number of physical pieces in the batch. Use the weight, time and optional <strong>Cost from PrusaSlicer</strong> for that batch. A Cost value overrides the weight-based material cost."
+      ],
+      helpLabour: [
+        "V časti <strong>Manuálna práca</strong> zadaj prípravu spolu, prácu na jeden kus a hodinovú sadzbu. Plánovaný počet kusov určuje, medzi koľko kusov sa rozdelí príprava. Ak ho necháš prázdny, použije sa počet kusov v dávke. Pri bezplatnej práci zadaj sadzbu 0.",
+        "Under <strong>Manual labour</strong>, enter total setup time, labour per piece and the hourly rate. Setup is spread across the planned order quantity. Leave that quantity blank to use the batch quantity. Enter a rate of 0 for unpaid labour."
+      ],
+      helpImport: [
+        "Presuň súbory kamkoľvek na stránku alebo klikni na <strong>Vybrať súbory</strong>. Tým začneš novú zákazku. <strong>Doplniť súbory</strong> pridá ďalšie 3MF alebo textové .gcode k aktuálnej dávke a zachová počet kusov aj prácu.",
+        "Drop files anywhere on the page or use <strong>Choose files</strong> to start a new job. Use <strong>Add files</strong> to add 3MF or text G-code to the current batch while keeping the quantities and labour inputs."
+      ],
+      helpBatch: [
+        "Import súbory iba číta. Kalkulačka sčíta hmotnosť a čas a celkový čas zaokrúhli na minúty. V zozname môžeš každý súbor nahradiť alebo odobrať. Ak v 3MF chýbajú údaje o tlači, naslicuj ho v PrusaSliceri a nahraď textovým .gcode. Pri neúplnej dávke sú ceny predbežné. Ručne upravené údaje zostanú pri zmene dávky. Ak chceš vypočítať cenu zo súborov, použi <strong>Použiť súčty súborov</strong>.",
+        "Import only reads your files. It adds up the weight and time and rounds the total time to minutes. You can replace or remove each file in the list. If a 3MF lacks print data, slice it in PrusaSlicer and replace it with text G-code. Prices for incomplete batches are preliminary. Manual values carry over when the batch changes. Select <strong>Use file totals</strong> to calculate from the files."
+      ],
+      helpNewJob: [
+        "<strong>Nová zákazka</strong> vymaže vstupy a dávku. Poslednú akciu môžeš vrátiť do ďalšej ručnej úpravy vstupov.",
+        "<strong>New job</strong> clears the inputs and the batch. You can undo the last action until you edit the inputs again."
+      ],
+      helpHobby: [
+        "<strong>Cena hobby</strong> rozpočíta materiál, elektrinu, amortizáciu a údržbu tlačiarne na jeden kus z dávky. Súčet za celú dávku je pod grafom.",
+        "<strong>Hobby cost</strong> allocates material, electricity, printer depreciation and maintenance to one piece from the batch. The whole-batch total is below the chart."
+      ],
+      helpUnit: [
+        "<strong>Cena</strong> sa zobrazuje za jeden kus. Náklady tlače a odmena sa delia počtom kusov v dávke, príprava plánovaným počtom v objednávke. K tomu sa pripočíta práca na jednom kuse. Pri rôznych výtlačkoch v dávke je cena tlače priemer za kus.",
+        "<strong>Price</strong> is shown per piece. Printing costs and the print fee are split across the batch quantity. Setup is split across the planned order quantity, then labour per piece is added. For a mixed batch, the printing cost is the average per piece."
+      ],
+      helpPrintFee: [
+        "Odmena za tlač = (nastavená sadzba za tlač − hobby sadzba) × čas tlače. Pri nižšej nastavenej sadzbe sa zobrazí zľava.",
+        "Print fee = (configured print rate − hobby rate) × print time. A lower configured rate appears as a discount."
+      ],
+      helpExample: [
+        "Pri predvolených nastaveniach stojí 100 g a 10 h tlače <strong>3,075 € hobby</strong>. Pri jednom kuse a bez manuálnej práce je výsledná cena <strong>4,50 €</strong>.",
+        "With the default settings, 100 g and 10 hours of printing cost <strong>€3.075 at hobby rates</strong>. For one piece with zero manual labour, the price is <strong>€4.50</strong>."
+      ],
+      helpSettings: [
+        "Nastavenia si prehliadač pamätá lokálne. V dialógu <strong>Nastavenia</strong> ich môžeš obnoviť tlačidlom <strong>Obnoviť predvolené</strong>. Vstupy a importované súbory zostávajú iba v otvorenej stránke.",
+        "The browser stores your settings locally. Open <strong>Settings</strong> and choose <strong>Restore defaults</strong> to reset print settings. Job inputs and imported files are used only in the open page."
+      ],
+      filamentPrice: ["Cena filamentu", "Filament price"],
+      averagePower: ["Priemerný príkon tlačiarne", "Average printer power draw"],
+      electricityPrice: ["Cena elektriny", "Electricity price"],
+      printerCost: ["Obstarávacia cena tlačiarne", "Printer purchase price"],
+      printerLife: ["Predpokladaná životnosť", "Expected printer life"],
+      maintenanceReserve: ["Rezerva na budúcu údržbu", "Maintenance reserve"],
+      printRate: ["Sadzba za tlač", "Print rate"],
+      electricity: ["Elektrina", "Electricity"],
+      depreciation: ["Amortizácia", "Depreciation"],
+      maintenance: ["Údržba", "Maintenance"],
+      printFee: ["Odmena za tlač", "Print fee"],
+      setupShare: ["Podiel prípravy", "Setup share"],
+      invalidGrams: ["Zadaj nezápornú hmotnosť v gramoch.", "Enter a non-negative weight in grams."],
+      invalidCost: ["Zadaj nezápornú cenu materiálu v eurách.", "Enter a non-negative material cost in euros."],
+      invalidHours: ["Zadaj celé hodiny od 0.", "Enter whole hours of 0 or more."],
+      invalidMinutes: ["Zadaj celé minúty od 0 do 59.", "Enter whole minutes from 0 to 59."],
+      invalidBatchQuantity: ["Zadaj celý počet kusov v dávke od 1.", "Enter a whole batch quantity of 1 or more."],
+      invalidOrderQuantity: ["Zadaj celý plánovaný počet kusov od 1.", "Enter a whole planned order quantity of 1 or more."],
+      invalidSetup: ["Zadaj nezáporný čas prípravy v minútach.", "Enter non-negative setup time in minutes."],
+      invalidPieceLabour: ["Zadaj nezáporný čas práce na kus v minútach.", "Enter non-negative labour time per piece in minutes."],
+      invalidLabourRate: ["Zadaj nezápornú sadzbu práce v eurách za hodinu.", "Enter a non-negative hourly labour rate in euros."],
+      settingsKeepLast: ["Označené polia zatiaľ používajú poslednú platnú hodnotu.", "Highlighted fields still use their last valid values."],
+      settingsSaved: ["Zmeny sa ukladajú automaticky v tomto prehliadači.", "Changes are saved automatically in this browser."],
+      settingsUnavailable: ["Ukladanie je v tomto prehliadači nedostupné. Zmeny platia počas otvorenia stránky.", "Storage is unavailable in this browser. Changes apply while this page is open."],
+      invalidLifetime: ["Zadaj životnosť väčšiu ako nula.", "Enter a lifetime greater than zero."],
+      invalidNumber: ["Zadaj nezáporné číslo.", "Enter a non-negative number."],
+      missingLabourRate: ["Doplň sadzbu práce. Pre bezplatnú prácu zadaj 0.", "Enter a labour rate. Use 0 for unpaid labour."],
+      discount: ["Zľava zo sadzby tlače", "Print rate discount"],
+      manualValues: ["Ručne upravené údaje", "Manually edited values"],
+      batchCaption: ["Tlačová dávka: {0} ks", "Print batch: {0} pcs"],
+      quoteScopeMultiple: ["Za 1 kus pri objednávke {0} ks", "Per piece for an order of {0}"],
+      quoteScopeSingle: ["Za 1 kus", "Per piece"],
+      hobbyRate: ["Hobby sadzba {0}/h", "Hobby rate {0}/h"],
+      printRateValue: ["Sadzba za tlač {0}/h", "Print rate {0}/h"],
+      hobbyRateRange: ["Hobby sadzba je mimo rozsahu.", "The hobby rate is out of range."],
+      chartBeforeDiscount: ["Graf a podiely v tabuľke vychádzajú zo sumy {0} pred zľavou.", "The chart and table shares use the pre-discount total of {0}."],
+      rateNeededForQuote: ["Doplň hodinovú sadzbu práce pre výpočet ponuky.", "Enter the hourly labour rate to calculate the quote."],
+      valuesOutOfRange: ["Zadané hodnoty sú mimo rozsahu výpočtu.", "The values are outside the calculation range."],
+      partialEstimate: ["Predbežný odhad · {0} z {1} súborov", "Preliminary estimate · {0} of {1} files"],
+      previousQuote: ["Predchádzajúca zákazka · nový import zlyhal", "Previous job · new import failed"],
+      announceHobby: ["Cena hobby za kus {0}.", "Hobby cost per piece: {0}."],
+      announcePrice: ["Cena za jeden kus {0}.", "Price per piece: {0}."],
+      batchFiles: ["Súbory v zákazke ({0} z {1})", "Files in job ({0} of {1})"],
+      skippedFile: ["{0} · vynechaný: {1}", "{0} · skipped: {1}"],
+      replace: ["Nahradiť", "Replace"],
+      remove: ["Odobrať", "Remove"],
+      fileAction: ["{0} {1}, položka {2}", "{0} {1}, item {2}"],
+      importedQuantityHint: ["Zadaj počet fyzických kusov vyrobených z načítaných súborov. Hmotnosť a čas sú za dávku.", "Enter how many physical pieces the imported files produce. Weight and time are for the whole batch."],
+      manualQuantityHint: ["Hmotnosť a čas tlače zadaj za celú tlačovú dávku.", "Enter the weight and print time for the whole batch."],
+      undoRemove: ["Vrátiť odobratie súboru", "Undo file removal"],
+      fileRemoved: ["Súbor bol odobratý a súčet dávky sa prepočítal.", "The file was removed and the batch total was recalculated."],
+      replacingFile: ["Načítavam náhradu súboru…", "Loading the replacement file…"],
+      addingFiles: ["Dopĺňam súbory…", "Adding files…"],
+      loadingJob: ["Načítavam novú zákazku…", "Loading a new job…"],
+      unsupportedFile: ["Podporované formáty sú 3MF a textový .gcode.", "Supported formats are 3MF and text G-code (.gcode)."],
+      archiveError: ["Súbor 3MF je poškodený alebo používa nepodporovaný formát ZIP.", "The 3MF file is damaged or uses an unsupported ZIP format."],
+      archiveTooLarge: ["Údaje o tlači v súbore 3MF sú príliš veľké na import.", "The print data in the 3MF file is too large to import."],
+      archiveBrowser: ["Na čítanie komprimovaného 3MF použi aktuálny prehliadač.", "Use an up-to-date browser to read compressed 3MF files."],
+      gcodeMissingData: ["V G-code chýba hmotnosť filamentu alebo odhad času tlače.", "The G-code is missing filament weight or estimated print time."],
+      archiveMissingData: ["V 3MF chýbajú údaje o hmotnosti alebo čase tlače. Naslicuj projekt v PrusaSliceri a sem vlož exportovaný textový .gcode alebo zadaj údaje ručne.", "The 3MF is missing weight or print time. Slice the project in PrusaSlicer and import the exported text G-code, or enter the values manually."],
+      fileReadError: ["Súbor sa nepodarilo prečítať.", "The file could not be read."],
+      replaceFailed: ["Nahradenie zlyhalo. V dávke zostal pôvodný súbor.", "Replacement failed. The original file is still in the batch."],
+      alreadyInBatch: ["Vybrané súbory už sú v dávke.", "The selected files are already in the batch."],
+      importFailed: ["Import zlyhal. Nenačítané súbory: {0}. Zostali predchádzajúce vstupy.", "Import failed. Files not loaded: {0}. The previous inputs were kept."],
+      importOutOfRange: ["Import zlyhal. Súčet je mimo rozsahu výpočtu.", "Import failed. The total is outside the calculation range."],
+      undoReplaceFile: ["Vrátiť nahradenie súboru", "Undo file replacement"],
+      undoAddFiles: ["Vrátiť doplnenie súborov", "Undo adding files"],
+      undoImportJob: ["Vrátiť načítanie zákazky", "Undo job import"],
+      batchName: ["Dávka tlače", "Print batch"],
+      filesLoaded: ["Načítané súbory: {0} z {1}.", "Files loaded: {0} of {1}."],
+      plateCount: ["Počet podložiek: {0}.", "Build plates: {0}."],
+      totalTimeRounded: ["Celkový čas zaokrúhlený na minúty.", "Total time rounded to minutes."],
+      duplicateCount: ["Súbory už zahrnuté v dávke: {0}.", "Files already in the batch: {0}."],
+      duplicateName: ["Súbor s rovnakým názvom bol pridaný samostatne. Pri revízii použi Nahradiť v zozname dávky.", "A file with the same name was added separately. For a revision, use Replace in the batch list."],
+      manualValuesKept: ["Ručne upravené údaje zostali použité.", "Manually edited values were kept."],
+      importCancelled: ["Import prerušený úpravou vstupov.", "Import cancelled because the inputs changed."],
+      manualProvenance: ["Ručne upravené vstupy. Zoznam súborov ukazuje pôvodný import.", "Inputs were edited manually. The file list shows the original import."],
+      restorePreviousJob: ["Obnoviť predošlú zákazku", "Restore previous job"],
+      newJobCleared: ["Nová zákazka. Vstupy sú vymazané.", "New job. The inputs have been cleared."],
+      inputsRestored: ["Predchádzajúce vstupy boli obnovené.", "The previous inputs were restored."],
+      restoreBatchFiles: ["Obnoviť súbory v dávke", "Restore files in batch"],
+      usingManualValues: ["Používajú sa ručné vstupy.", "Using manual inputs."],
+      restoreManual: ["Obnoviť ručne upravené údaje", "Restore manually edited values"],
+      usingFileTotals: ["Hmotnosť, čas a cena materiálu sa teraz počítajú zo súborov.", "Weight, time and material cost now use file totals."],
+      usingPreviousJob: ["Používa sa predošlá zákazka.", "Using the previous job."],
+      exampleName: ["Kontrolný príklad", "Example print"],
+      exampleLoaded: ["Kontrolný príklad načítaný.", "Example loaded."],
+      undoExample: ["Vrátiť načítanie príkladu", "Undo loading example"],
+      offerQuantity: ["Množstvo: {0} ks", "Quantity: {0} pcs"],
+      offerUnit: ["{0} / ks", "{0} / pc"]
+    };
+
+    function translate(language, key, ...values) {
+      return (translations[key]?.[language === "en" ? 1 : 0] ?? key)
+        .replace(/\{(\d+)\}/g, (placeholder, index) => values[index] ?? placeholder);
+    }
+  </script>
 
   <script id="core">
     "use strict";
@@ -362,22 +696,31 @@
       const electricity = hours * electricityRate;
       const amortization = hours * amortizationRate;
       const maintenance = hours * maintenanceRate;
-      // Preparation is charged once per order. Per-piece labor uses the entered quantity, independent of the imported file count.
-      const preparation = job.preparationMinutes / 60 * job.laborRate;
-      const pieceLabor = job.pieceMinutes / 60 * job.laborRate * job.quantity;
-      const hobby = material + electricity + amortization + maintenance;
-      const commercial = material + hours * config.commercialRate + preparation + pieceLabor;
+      const printQuantity = job.printQuantity;
+      const hobbyBatchTotal = material + electricity + amortization + maintenance;
+      const hobby = {
+        material: material / printQuantity, electricity: electricity / printQuantity,
+        amortization: amortization / printQuantity, maintenance: maintenance / printQuantity,
+        total: hobbyBatchTotal / printQuantity
+      };
+      // Printing is allocated over the sliced batch. One-time setup is shared by the planned order.
+      const preparation = job.preparationMinutes / 60 * job.laborRate / job.orderQuantity;
+      const pieceLabor = job.pieceMinutes / 60 * job.laborRate;
       // The configured print rate replaces the hobby machine rate. The price table shows only their difference as the surcharge.
       const rateDifference = config.commercialRate - hobbyRate;
       const rateTolerance = Number.EPSILON * Math.max(config.commercialRate, hobbyRate);
-      const adjustment = Math.abs(rateDifference) <= rateTolerance ? 0 : hours * rateDifference;
-      return { material, electricity, amortization, maintenance, preparation, pieceLabor, hobbyRate, hobby, commercial, adjustment };
+      const adjustment = Math.abs(rateDifference) <= rateTolerance ? 0 : hours * rateDifference / printQuantity;
+      const commercial = {
+        ...hobby, preparation, pieceLabor, adjustment,
+        total: (material + hours * config.commercialRate) / printQuantity + preparation + pieceLabor
+      };
+      return { hobbyRate, hobbyBatchTotal, hobby, commercial };
     }
 
     function nonnegativeNumber(text) {
-      const normalized = text.trim().replace(/[ \u00a0\u202f]/g, "").replace(",", ".");
-      if (!/^\d+(?:\.\d*)?$|^\.\d+$/.test(normalized)) return null;
-      const number = Number(normalized);
+      const grouped = text.trim().replace(/[\u00a0\u202f]/g, " ");
+      if (!/^(?:(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d*)?|[.,]\d+)$/.test(grouped)) return null;
+      const number = Number(grouped.replace(/ /g, "").replace(",", "."));
       return Number.isFinite(number) ? number : null;
     }
 
@@ -390,8 +733,8 @@
     }
 
     function gcodeStats(text) {
-      const total = text.match(/^;[ \t]*total filament used \[g\][ \t]*[:=]([^\r\n]+)/im);
-      const byExtruder = text.match(/^;[ \t]*filament (?:used )?\[g\][ \t]*[:=]([^\r\n]+)/im);
+      const total = text.match(/^;[ \t]*total filament (?:used|weight) \[g\][ \t]*[:=]([^\r\n]+)/im);
+      const byExtruder = text.match(/^;[ \t]*filament (?:(?:used|weight) )?\[g\][ \t]*[:=]([^\r\n]+)/im);
       const values = byExtruder?.[1].trim().split(/[,;]/).map(nonnegativeNumber);
       const normal = text.match(/^;[ \t]*estimated printing time[ \t]*(?:\(normal mode\))?[ \t]*[:=]([^\r\n]+)/im);
       const orca = text.match(/^;[^\r\n]*?\btotal estimated time[ \t]*:[ \t]*([^;\r\n]+)/im);
@@ -406,7 +749,13 @@
     "use strict";
 
     const MB = 1024 * 1024;
-    const archiveError = () => new Error("Súbor 3MF je poškodený alebo používa nepodporovaný formát ZIP.");
+    class ImportError extends Error {
+      constructor(key) {
+        super(key);
+        this.key = key;
+      }
+    }
+    const archiveError = () => new ImportError("archiveError");
 
     async function zipEntries(file) {
       const tailOffset = Math.max(0, file.size - 65557);
@@ -450,7 +799,7 @@
 
     async function readZipText(file, entry, maxSize) {
       if (entry.size > maxSize || entry.compressedSize > maxSize) {
-        throw new Error("Údaje o tlači v súbore 3MF sú príliš veľké na import.");
+        throw new ImportError("archiveTooLarge");
       }
       if (entry.flags & 1 || entry.offset + 30 > entry.dataEnd) throw archiveError();
       const header = new DataView(await file.slice(entry.offset, entry.offset + 30).arrayBuffer());
@@ -466,7 +815,7 @@
       try {
         inflated = new DecompressionStream("deflate-raw");
       } catch {
-        throw new Error("Na čítanie komprimovaného 3MF použi aktuálny prehliadač.");
+        throw new ImportError("archiveBrowser");
       }
       const reader = compressed.stream().pipeThrough(inflated).getReader();
       const decoder = new TextDecoder();
@@ -507,7 +856,7 @@
       return {
         grams: plates.reduce((sum, plate) => sum + plate.grams, 0),
         seconds: plates.reduce((sum, plate) => sum + plate.seconds, 0),
-        plateCount: plates.length
+        plateCount: plates.reduce((sum, plate) => sum + (plate.plateCount ?? 1), 0)
       };
     }
 
@@ -521,7 +870,7 @@
         const last = file.size > MB ? await file.slice(-MB).text() : "";
         const stats = gcodeStats(first + "\n" + last);
         if (hasStats(stats)) return { ...stats, plateCount: 1 };
-        throw new Error("V G-code chýba hmotnosť filamentu alebo odhad času tlače.");
+        throw new ImportError("gcodeMissingData");
       }
 
       const entries = await zipEntries(file);
@@ -535,28 +884,27 @@
         for (const entry of gcodes) stats.push(gcodeStats(await readZipText(file, entry, 96 * MB)));
         if (stats.every(hasStats)) return mergePlates(stats);
       }
-      throw new Error("V 3MF chýbajú údaje o hmotnosti alebo čase tlače. Naslicuj projekt v PrusaSliceri a sem vlož exportovaný textový .gcode alebo zadaj údaje ručne.");
+      throw new ImportError("archiveMissingData");
     }
 
     const get = id => document.getElementById(id);
     const storageKey = "3d-printing-cost-calculator.settings.v1";
     const currencyOptions = { style: "currency", currency: "EUR", maximumFractionDigits: 3 };
-    const money = new Intl.NumberFormat("sk-SK", currencyOptions);
-    const detailMoney = new Intl.NumberFormat("sk-SK", { ...currencyOptions, maximumFractionDigits: 4 });
-    const percent = new Intl.NumberFormat("sk-SK", { style: "percent", maximumFractionDigits: 1 });
-    const amount = new Intl.NumberFormat("sk-SK", { useGrouping: false, maximumFractionDigits: 10 });
+    let language = "sk";
+    let money, detailMoney, percent, amount;
+    const t = (key, ...values) => translate(language, key, ...values);
     const configuration = [
-      ["filament", "Cena filamentu", "€/kg", "4.4rem"],
-      ["power", "Priemerný príkon tlačiarne", "W"],
-      ["electricity", "Cena elektriny", "€/kWh", "4.8rem"],
-      ["printer", "Obstarávacia cena tlačiarne", "€"],
-      ["lifetime", "Predpokladaná životnosť", "h"],
-      ["maintenance", "Rezerva na budúcu údržbu", "€"],
-      ["commercialRate", "Sadzba za tlač", "€/h"]
+      ["filament", "filamentPrice", "€/kg", "4.4rem"],
+      ["power", "averagePower", "W"],
+      ["electricity", "electricityPrice", "€/kWh", "4.8rem"],
+      ["printer", "printerCost", "€"],
+      ["lifetime", "printerLife", "h"],
+      ["maintenance", "maintenanceReserve", "€"],
+      ["commercialRate", "printRate", "€/h"]
     ];
     const types = {
-      material: "Materiál", electricity: "Elektrina", amortization: "Amortizácia",
-      maintenance: "Údržba", adjustment: "Odmena za tlač", preparation: "Príprava", pieceLabor: "Práca na kusoch"
+      material: "material", electricity: "electricity", amortization: "depreciation",
+      maintenance: "maintenance", adjustment: "printFee", preparation: "setupShare", pieceLabor: "pieceLabour"
     };
     const baseParts = ["material", "electricity", "amortization", "maintenance"];
     const costBreakdowns = {
@@ -564,14 +912,94 @@
       commercial: [...baseParts, "adjustment", "preparation", "pieceLabor"]
     };
     const rows = {};
+    const printInputs = ["grams", "direct-cost", "hours", "minutes"];
     const laborInputs = ["preparation-minutes", "piece-minutes", "labor-rate"];
-    const jobNumbers = ["grams", "direct-cost", "hours", "minutes", ...laborInputs, "quantity"];
-    const integerInputs = ["minutes", "hours", "quantity"];
+    const quantityInputs = ["quantity", "order-quantity"];
+    const jobNumbers = [...printInputs, ...quantityInputs, ...laborInputs];
+    const jobInputs = ["print-name", ...jobNumbers];
+    const integerInputs = ["minutes", "hours", ...quantityInputs];
+    const badInputMessages = {
+      grams: "invalidGrams",
+      "direct-cost": "invalidCost",
+      hours: "invalidHours",
+      minutes: "invalidMinutes",
+      quantity: "invalidBatchQuantity",
+      "order-quantity": "invalidOrderQuantity",
+      "preparation-minutes": "invalidSetup",
+      "piece-minutes": "invalidPieceLabour",
+      "labor-rate": "invalidLabourRate"
+    };
     let config = { ...DEFAULTS };
     let storageAvailable = true;
     let activeImport = 0;
     let importPending = false;
-    let importScope = "";
+    let jobImport = null;
+    let undoJob = null;
+    let importedJobName = "";
+    let generatedNameKey = "";
+    let replacementFailed = false;
+    let offerName = null;
+    // Keep message keys and arguments so a language switch can repaint the existing import result.
+    let importFeedback = { messages: [], errors: [] };
+
+    function localizePage() {
+      document.documentElement.lang = language;
+      const locale = language === "en" ? "en-GB" : "sk-SK";
+      money = new Intl.NumberFormat(locale, currencyOptions);
+      detailMoney = new Intl.NumberFormat(locale, { ...currencyOptions, maximumFractionDigits: 4 });
+      percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+      amount = new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 10 });
+
+      for (const [marker, target] of [
+        ["data-i18n", "textContent"], ["data-i18n-html", "innerHTML"],
+        ["data-i18n-label", "aria-label"], ["data-i18n-placeholder", "placeholder"], ["data-i18n-title", "title"]
+      ]) {
+        for (const element of document.querySelectorAll(`[${marker}]`)) {
+          const text = t(element.getAttribute(marker));
+          if (target === "textContent" || target === "innerHTML") element[target] = text;
+          else element.setAttribute(target, text);
+        }
+      }
+      const button = get("toggle-language");
+      button.setAttribute("aria-label", t("switchLanguage"));
+      button.title = t("switchLanguage");
+      get("language-code").textContent = language.toUpperCase();
+      get("language-flag").setAttribute("href", `#flag-${language}`);
+      refreshGeneratedName();
+      updateStorageNote();
+      renderImportStatus();
+      renderBatch();
+      render();
+    }
+
+    function refreshGeneratedName() {
+      if (!generatedNameKey) return;
+      const name = t(generatedNameKey);
+      get("print-name").value = name;
+      if (generatedNameKey === "batchName") importedJobName = name;
+    }
+
+    function registerFieldError(field) {
+      const error = document.createElement("p");
+      error.id = `${field.id}-error`;
+      error.className = "field-error";
+      error.hidden = true;
+      field.closest(".field").append(error);
+      const description = field.getAttribute("aria-describedby");
+      field.setAttribute("aria-describedby", [description, error.id].filter(Boolean).join(" "));
+    }
+
+    function setFieldError(field, key) {
+      const error = get(`${field.id}-error`);
+      error.textContent = key ? t(key) : "";
+      error.hidden = !key;
+      if (key) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+    }
+
+    function announce(message) {
+      get("announcement").textContent = message;
+    }
 
     function validSetting(key, value) {
       return Number.isFinite(value) && value >= 0 && (key !== "lifetime" || value > 0);
@@ -588,6 +1016,7 @@
       if (!raw) return;
       try {
         const saved = JSON.parse(raw);
+        if (saved?.language === "en") language = "en";
         for (const [key] of configuration) {
           if (validSetting(key, saved?.[key])) config[key] = saved[key];
         }
@@ -598,7 +1027,7 @@
 
     function saveConfig() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(config));
+        localStorage.setItem(storageKey, JSON.stringify({ ...config, language }));
         storageAvailable = true;
       } catch {
         storageAvailable = false;
@@ -608,18 +1037,16 @@
     function updateStorageNote() {
       const invalid = get("settings-fields").querySelector('[aria-invalid="true"]');
       const note = get("storage-note");
-      note.textContent = invalid
-        ? "Zadaj nezáporné číslo a životnosť väčšiu ako nula."
-        : storageAvailable ? "Zmeny sa ukladajú automaticky v tomto prehliadači."
-          : "Ukladanie je v tomto prehliadači nedostupné. Zmeny platia počas otvorenia stránky.";
+      note.textContent = t(invalid ? "settingsKeepLast" : storageAvailable ? "settingsSaved" : "settingsUnavailable");
       note.classList.toggle("error", Boolean(invalid) || !storageAvailable);
     }
 
     function fillSettings() {
       for (const [key] of configuration) {
         const field = get(`setting-${key}`);
-        field.value = String(config[key]).replace(".", ",");
-        field.removeAttribute("aria-invalid");
+        const value = String(config[key]);
+        field.value = language === "en" ? value : value.replace(".", ",");
+        setFieldError(field, "");
       }
       updateStorageNote();
     }
@@ -628,24 +1055,26 @@
       for (const [key, label, unit, space] of configuration) {
         const wrapper = document.createElement("div");
         wrapper.className = "field";
-        wrapper.innerHTML = `<label for="setting-${key}">${label}</label>
+        wrapper.innerHTML = `<label for="setting-${key}" data-i18n="${label}">${t(label)}</label>
           <div class="control"><input id="setting-${key}" inputmode="decimal" aria-describedby="unit-${key} storage-note">
           <span class="unit" id="unit-${key}">${unit}</span></div>`;
         if (space) wrapper.style.setProperty("--unit-space", space);
         get("settings-fields").append(wrapper);
         const field = get(`setting-${key}`);
+        registerFieldError(field);
         field.addEventListener("input", () => {
           const value = nonnegativeNumber(field.value);
           const valid = validSetting(key, value);
+          setFieldError(field, valid ? "" : key === "lifetime" ? "invalidLifetime" : "invalidNumber");
           if (valid) {
-            field.removeAttribute("aria-invalid");
             config[key] = value;
             saveConfig();
             render();
-          } else {
-            field.setAttribute("aria-invalid", "true");
           }
           updateStorageNote();
+        });
+        field.addEventListener("change", () => {
+          get("settings-announcement").textContent = get(`${field.id}-error`).textContent;
         });
       }
       fillSettings();
@@ -653,26 +1082,36 @@
 
     function readJob() {
       const values = {};
-      let invalid = false;
-      let hasInput = false;
+      let printInvalid = false, quoteInvalid = false, laborInvalid = false;
+      let batchQuantityInvalid = false, orderQuantityInvalid = false;
+      let printEntered = false;
       const directEntered = Boolean(get("direct-cost").value.trim());
       for (const id of jobNumbers) {
         const field = get(id);
         const entered = Boolean(field.value.trim()) && !(id === "grams" && directEntered);
-        hasInput ||= entered && id !== "quantity";
+        if (printInputs.includes(id)) printEntered ||= entered;
         const value = entered ? nonnegativeNumber(field.value) : null;
         const bad = entered && (value === null ||
           (integerInputs.includes(id) && !Number.isSafeInteger(value)) ||
-          (id === "minutes" && value > 59) || (id === "quantity" && value < 1));
-        if (bad) field.setAttribute("aria-invalid", "true");
-        else field.removeAttribute("aria-invalid");
-        invalid ||= bad;
-        values[id] = value;
+          (id === "minutes" && value > 59) || (quantityInputs.includes(id) && value < 1));
+        setFieldError(field, bad ? badInputMessages[id] : "");
+        if (printInputs.includes(id)) printInvalid ||= bad;
+        else quoteInvalid ||= bad;
+        if (id === "quantity") batchQuantityInvalid = bad;
+        if (id === "order-quantity") orderQuantityInvalid = bad;
+        if (laborInputs.includes(id) || id === "order-quantity") laborInvalid ||= bad;
+        values[id] = bad ? null : value;
       }
-      return { invalid, hasInput, grams: values.grams ?? 0, directCost: values["direct-cost"],
+      const laborEntered = values["preparation-minutes"] > 0 || values["piece-minutes"] > 0;
+      const missingLaborRate = laborEntered && !get("labor-rate").value.trim();
+      if (missingLaborRate) setFieldError(get("labor-rate"), "missingLabourRate");
+      get("labor-error").hidden = !laborInvalid && !missingLaborRate;
+      const printQuantity = values.quantity ?? 1;
+      get("order-quantity").placeholder = batchQuantityInvalid ? "" : String(printQuantity);
+      return { printInvalid, batchQuantityInvalid, orderQuantityInvalid, quoteInvalid: quoteInvalid || missingLaborRate, missingLaborRate, printEntered, laborEntered, grams: values.grams ?? 0, directCost: values["direct-cost"],
         hours: values.hours ?? 0, minutes: values.minutes ?? 0,
         preparationMinutes: values["preparation-minutes"] ?? 0, pieceMinutes: values["piece-minutes"] ?? 0,
-        quantity: values.quantity ?? 1, laborRate: values["labor-rate"] ?? 0 };
+        printQuantity, orderQuantity: values["order-quantity"] ?? printQuantity, laborRate: values["labor-rate"] ?? 0 };
     }
 
     function initializeBreakdowns() {
@@ -685,13 +1124,13 @@
           swatch.className = "swatch";
           swatch.setAttribute("aria-hidden", "true");
           swatch.style.setProperty("--swatch", `var(--${type})`);
-          const labelText = document.createTextNode(types[type]);
+          const labelText = document.createTextNode(t(types[type]));
           label.append(swatch, labelText);
           row.append(label);
           const price = row.insertCell();
           const share = row.insertCell();
           share.className = "share";
-          return { type, labelText, price, share };
+          return { type, swatch, labelText, price, share };
         });
       }
     }
@@ -701,9 +1140,10 @@
       // A discount reduces the quoted total. The ring shows the relative shares of the positive line items.
       const total = costs ? parts.reduce((sum, { type }) => sum + Math.max(0, costs[type]), 0) : 0;
       const coloredParts = [];
-      for (const { type, labelText, price, share } of parts) {
+      for (const { type, swatch, labelText, price, share } of parts) {
         const value = costs?.[type] ?? 0;
-        if (type === "adjustment") labelText.data = value < 0 ? "Zľava zo sadzby tlače" : types[type];
+        swatch.hidden = value < 0;
+        labelText.data = t(type === "adjustment" && value < 0 ? "discount" : types[type]);
         price.textContent = costs ? detailMoney.format(value) : "—";
         const fraction = total > 0 && value >= 0 ? value / total : null;
         share.textContent = fraction === null ? "—" : percent.format(fraction);
@@ -722,129 +1162,412 @@
     function render() {
       const job = readJob();
       const costs = calculate(config, job);
-      const overflow = Object.values(costs).some(value => !Number.isFinite(value));
-      const canShow = job.hasInput && !job.invalid && !overflow;
-      const subtitle = [get("print-name").value.trim(), importScope].filter(Boolean).join(" · ");
-      get("hobby-subtitle").textContent = subtitle;
-      get("commercial-subtitle").textContent = subtitle;
-      get("hobby-rate").textContent = Number.isFinite(costs.hobbyRate) ? `${detailMoney.format(costs.hobbyRate)}/h tlače` : "—";
-      get("commercial-rate").textContent = `${detailMoney.format(config.commercialRate)}/h tlače`;
+      const showBatchTotal = job.printEntered && !job.printInvalid && Number.isFinite(costs.hobbyBatchTotal);
+      const hobbyOverflow = [costs.hobbyRate, ...Object.values(costs.hobby)].some(value => !Number.isFinite(value));
+      const priceOverflow = Object.values(costs.commercial).some(value => !Number.isFinite(value));
+      const canShow = {
+        hobby: showBatchTotal && !job.batchQuantityInvalid && !hobbyOverflow,
+        commercial: (job.printEntered || job.laborEntered) && !job.printInvalid && !job.quoteInvalid && !priceOverflow
+      };
+      const provisional = provisionalText();
+      const caption = [get("print-name").value.trim(), jobImport?.edited.size ? t("manualValues") : ""].filter(Boolean).join(" · ");
+      get("hobby-subtitle").textContent = caption;
+      get("hobby-scope").textContent = job.printQuantity > 1 ? t("hobbyScopeMultiple", job.printQuantity) : t("quoteScopeSingle");
+      const batchTotal = get("hobby-batch-total");
+      batchTotal.textContent = showBatchTotal ? t("hobbyBatchTotal", money.format(costs.hobbyBatchTotal)) : "";
+      batchTotal.hidden = !showBatchTotal;
+      const showQuantities = !job.batchQuantityInvalid && !job.orderQuantityInvalid;
+      const batch = showQuantities && job.printQuantity !== job.orderQuantity ? t("batchCaption", job.printQuantity) : "";
+      get("commercial-subtitle").textContent = [caption, batch].filter(Boolean).join(" · ");
+      get("commercial-scope").textContent = showQuantities && job.orderQuantity > 1 ? t("quoteScopeMultiple", job.orderQuantity) : t("quoteScopeSingle");
+      get("hobby-rate").textContent = Number.isFinite(costs.hobbyRate) ? t("hobbyRate", detailMoney.format(costs.hobbyRate)) : "—";
+      get("commercial-rate").textContent = t("printRateValue", detailMoney.format(config.commercialRate));
       get("exact-hobby-rate").textContent = Number.isFinite(costs.hobbyRate)
-        ? `Hobby sadzba ${detailMoney.format(costs.hobbyRate)}/h`
-        : "Hobby sadzba je mimo rozsahu.";
+        ? t("hobbyRate", detailMoney.format(costs.hobbyRate))
+        : t("hobbyRateRange");
 
       for (const quote of Object.keys(costBreakdowns)) {
-        get(`${quote}-price`).textContent = canShow ? money.format(costs[quote]) : "—";
-        renderBreakdown(quote, canShow ? costs : null);
+        const breakdown = costs[quote];
+        get(`${quote}-price`).textContent = canShow[quote] ? money.format(breakdown.total) : "—";
+        renderBreakdown(quote, canShow[quote] ? breakdown : null);
+        const badge = get(`${quote}-provisional`);
+        badge.textContent = provisional;
+        badge.hidden = !provisional;
       }
-      get("price-discount-note").hidden = !canShow || costs.adjustment >= 0;
+      const discountNote = get("price-discount-note");
+      discountNote.hidden = !canShow.commercial || costs.commercial.adjustment >= 0;
+      const shareHeader = get("commercial-share-label");
+      shareHeader.textContent = t("share");
+      if (discountNote.hidden) shareHeader.removeAttribute("aria-label");
+      else shareHeader.setAttribute("aria-label", t("shareBeforeDiscount"));
+      if (!discountNote.hidden) {
+        const gross = costs.commercial.total - costs.commercial.adjustment;
+        discountNote.textContent = t("chartBeforeDiscount", money.format(gross));
+      }
       const note = get("result-note");
-      note.textContent = get("quantity").hasAttribute("aria-invalid") ? "Počet kusov musí byť celé číslo od 1."
-        : job.invalid ? "Skontroluj označené polia. Čas tlače zadaj v celých hodinách a v minútach od 0 do 59."
-        : overflow ? "Zadané hodnoty sú mimo rozsahu výpočtu." : "";
-      note.classList.toggle("error", job.invalid || overflow);
+      note.textContent = job.missingLaborRate ? t("rateNeededForQuote")
+        : hobbyOverflow || priceOverflow ? t("valuesOutOfRange") : "";
+      note.classList.toggle("error", Boolean(note.textContent));
+      get("open-offer").hidden = !canShow.commercial || importPending;
+      get("add-files").hidden = !jobImport;
+      get("keep-manual").hidden = !jobImport?.edited.size;
+      get("use-file-totals").hidden = !jobImport?.edited.size || !jobImport.records.some(record => record.stats);
+      const undo = get("undo-job");
+      undo.hidden = !undoJob;
+      if (undoJob) undo.textContent = t(undoJob.label);
+      get("resume-job").hidden = !replacementFailed;
+      get("job-tools").hidden = !jobImport && !undoJob && !replacementFailed;
     }
 
-    function setImportStatus(message, errors = []) {
+    function provisionalText() {
+      const records = jobImport?.records ?? [];
+      const ready = records.filter(record => record.stats).length;
+      const partial = ready < records.length ? t("partialEstimate", ready, records.length) : "";
+      return [replacementFailed ? t("previousQuote") : "", partial].filter(Boolean).join(" · ");
+    }
+
+    function announcePrices(prefix = "") {
+      const hobby = get("hobby-price").textContent;
+      const unit = get("commercial-price").textContent;
+      announce([
+        prefix, provisionalText(), hobby !== "—" ? t("announceHobby", hobby) : "",
+        unit !== "—" ? t("announcePrice", unit) : ""
+      ].filter(Boolean).join(" "));
+    }
+
+    function setImportStatus(messages = [], errors = []) {
+      importFeedback = { messages: typeof messages === "string" ? [messages] : messages, errors };
+      return renderImportStatus();
+    }
+
+    function renderImportStatus() {
+      const { messages, errors } = importFeedback;
       const status = get("import-status");
-      status.textContent = message;
+      status.textContent = messages.map(message => Array.isArray(message) ? t(...message) : t(message)).join(" ");
       status.classList.toggle("error", errors.length > 0);
       const list = get("import-errors");
-      list.replaceChildren(...errors.map(error => {
+      list.replaceChildren(...errors.map(({ name, error }) => {
         const item = document.createElement("li");
-        item.textContent = error;
+        item.textContent = `${name} · ${t(error)}`;
         return item;
       }));
       list.hidden = !errors.length;
+      return status.textContent;
     }
 
-    function resetLaborInputs() {
-      for (const id of laborInputs) get(id).value = "";
-      get("quantity").value = "1";
+    function renderBatch() {
+      const details = get("batch-details");
+      details.hidden = !jobImport;
+      const records = jobImport?.records ?? [];
+      const loaded = records.filter(record => record.stats).length;
+      get("batch-title").textContent = t("batchFiles", loaded, records.length);
+      get("batch-files").replaceChildren(...records.map((record, index) => {
+        const { name, stats, error } = record;
+        const item = document.createElement("li");
+        item.textContent = stats ? `${name} · ${amount.format(stats.grams)} g` : t("skippedFile", name, t(error));
+        item.classList.toggle("error", !stats);
+        const actions = document.createElement("div");
+        actions.className = "batch-file-actions";
+        for (const [label, handler] of [
+          ["replace", () => chooseFiles("replace-file", record)],
+          ["remove", () => removeFile(record)]
+        ]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "button outlined neutral";
+          button.textContent = t(label);
+          button.setAttribute("aria-label", t("fileAction", t(label), name, index + 1));
+          button.addEventListener("click", handler);
+          actions.append(button);
+        }
+        item.append(actions);
+        return item;
+      }));
+      get("quantity-hint").textContent = t(jobImport ? "importedQuantityHint" : "manualQuantityHint");
     }
 
-    async function importFiles(selection) {
-      const files = Array.from(selection);
-      if (!files.length) return;
+    function rememberJob(label) {
+      undoJob = {
+        label,
+        values: jobInputs.map(id => get(id).value),
+        laborOpen: get("labor-fields").open,
+        batchOpen: get("batch-details").open,
+        imported: jobImport,
+        importedName: importedJobName,
+        generatedNameKey,
+        offerName,
+        replacementFailed
+      };
+    }
+
+    function hasJob() {
+      return jobImport || offerName !== null || jobInputs.some(id => get(id).value !== (id === "quantity" ? "1" : ""));
+    }
+
+    function clearJob() {
+      for (const id of jobInputs) get(id).value = id === "quantity" ? "1" : "";
+      get("labor-fields").open = false;
+      get("batch-details").open = false;
+      jobImport = null;
+      importedJobName = "";
+      generatedNameKey = "";
+      offerName = null;
+      replacementFailed = false;
+    }
+
+    function cancelImport() {
+      if (!importPending) return false;
+      ++activeImport;
+      importPending = false;
+      return true;
+    }
+
+    function fileTotals(records) {
+      return mergePlates(records.filter(record => record.stats).map(record => record.stats));
+    }
+
+    function setBatch(records, edited, totals = fileTotals(records)) {
+      jobImport = records.length ? { records, edited } : null;
+      const hasPrint = totals.plateCount > 0;
+      // Round after summing so individual file rounding cannot accumulate.
+      const minutes = Math.round(totals.seconds / 60);
+      if (!edited.has("grams")) get("grams").value = hasPrint ? amount.format(totals.grams) : "";
+      if (!edited.has("direct-cost")) get("direct-cost").value = "";
+      if (!edited.has("time")) {
+        get("hours").value = hasPrint ? Math.floor(minutes / 60) : "";
+        get("minutes").value = hasPrint ? minutes % 60 : "";
+      }
+    }
+
+    function removeFile(record) {
+      cancelImport();
+      rememberJob("undoRemove");
+      setBatch(jobImport.records.filter(entry => entry !== record), jobImport.edited);
+      const message = setImportStatus("fileRemoved");
+      renderBatch();
+      render();
+      announcePrices(message);
+      get(jobImport ? "batch-title" : "choose-file").focus();
+    }
+
+    async function identifyFile(file, sequence) {
+      if (!globalThis.crypto?.subtle) return null;
+      const blockSize = 8 * MB;
+      const blocks = Math.ceil(file.size / blockSize);
+      const digests = new Uint8Array(blocks * 32);
+      // Read and hash one block at a time to keep large local files out of memory.
+      for (let block = 0; block < blocks; block++) {
+        const buffer = await file.slice(block * blockSize, (block + 1) * blockSize).arrayBuffer();
+        if (sequence !== activeImport) return null;
+        digests.set(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)), block * 32);
+        if (sequence !== activeImport) return null;
+      }
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", digests));
+      const hex = Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
+      return JSON.stringify([file.name, file.size, hex]);
+    }
+
+    async function importFiles(selection, mode = "replace", target = null) {
+      const replacingFile = mode === "replace-file";
+      const files = Array.from(selection).slice(0, replacingFile ? 1 : undefined);
+      const previous = mode === "replace" ? null : jobImport;
+      if (!files.length || (mode !== "replace" && !previous) ||
+          (replacingFile && !previous.records.includes(target))) return;
       const sequence = ++activeImport;
       importPending = true;
-      setImportStatus("Načítavam údaje o tlači…");
-      const errors = [];
-      let loaded = 0;
-      let grams = 0;
-      let seconds = 0;
-      let plateCount = 0;
-      // Files stay in this read-only import. Only aggregate values enter the calculator.
+      const action = replacingFile ? "replacingFile" : previous ? "addingFiles" : "loadingJob";
+      announce(setImportStatus(action));
+      render();
+      const incoming = [];
+      const included = new Set(previous?.records.filter(record => record.stats && record.key).map(record => record.key));
+      let duplicates = 0;
+      // The batch keeps only metadata, never the selected File objects.
       for (const file of files) {
         try {
-          if (!/\.(3mf|gcode)$/i.test(file.name)) throw new Error("Podporované formáty sú 3MF a textový .gcode.");
-          const result = await importStats(file);
-          grams += result.grams;
-          seconds += result.seconds;
-          plateCount += result.plateCount;
-          loaded++;
+          if (!/\.(3mf|gcode)$/i.test(file.name)) throw new ImportError("unsupportedFile");
+          const stats = await importStats(file);
+          if (sequence !== activeImport) return;
+          const key = await identifyFile(file, sequence).catch(() => null);
+          if (sequence !== activeImport) return;
+          if (key && included.has(key)) {
+            duplicates++;
+          } else {
+            incoming.push({ key, name: file.name, stats });
+            if (key) included.add(key);
+          }
         } catch (error) {
-          errors.push(`${file.name} — ${error.message}`);
+          incoming.push({ name: file.name, error: error instanceof ImportError ? error.key : "fileReadError" });
         }
         if (sequence !== activeImport) return;
       }
       importPending = false;
-      if (!loaded) {
-        setImportStatus("Import zlyhal. Zostali predchádzajúce vstupy.", errors);
+      if (!incoming.length || (replacingFile && !incoming[0].stats)) {
+        announce(setImportStatus(incoming.length ? "replaceFailed" : "alreadyInBatch", incoming));
+        render();
         return;
       }
+      const records = replacingFile ? previous.records.map(record => record === target ? incoming[0] : record)
+        : [...(previous?.records ?? []), ...incoming];
+      const loaded = records.filter(record => record.stats);
+      if (!loaded.length) {
+        if (!previous) replacementFailed = hasJob();
+        announce(setImportStatus([["importFailed", incoming.length]], incoming));
+        render();
+        return;
+      }
+      const totals = fileTotals(records);
+      const { grams, seconds, plateCount } = totals;
       if (!Number.isFinite(grams) || !Number.isSafeInteger(Math.round(seconds / 60))) {
-        setImportStatus("Import zlyhal. Súčet je mimo rozsahu výpočtu.", errors);
+        if (!previous) replacementFailed = hasJob();
+        announce(setImportStatus("importOutOfRange"));
+        render();
         return;
       }
 
-      // Sum the original durations before rounding so per-file rounding cannot accumulate.
       const minutes = Math.round(seconds / 60);
-      const batch = files.length > 1;
-      importScope = batch ? `${loaded} z ${files.length} súborov` : "";
-      get("print-name").value = batch ? "Dávka tlače"
-        : files[0].name.replace(/(?:\.gcode)?\.3mf$|\.gcode$/i, "").slice(0, 150);
-      get("grams").value = amount.format(grams);
-      get("direct-cost").value = "";
-      get("hours").value = Math.floor(minutes / 60);
-      get("minutes").value = minutes % 60;
-      resetLaborInputs();
-      const imported = batch ? `Do výpočtu zahrnuté súbory: ${importScope}.` : "Údaje o tlači načítané.";
-      const plates = plateCount > loaded ? ` Počet podložiek: ${plateCount}.` : "";
-      const rounded = seconds === minutes * 60 ? "" : " Celkový čas zaokrúhlený na minúty.";
-      setImportStatus(imported + plates + rounded, errors);
+      rememberJob(replacingFile ? "undoReplaceFile" : previous ? "undoAddFiles" : "undoImportJob");
+      if (!previous) {
+        clearJob();
+        if (records.length > 1) {
+          generatedNameKey = "batchName";
+          refreshGeneratedName();
+        } else {
+          importedJobName = loaded[0].name.replace(/(?:\.gcode)?\.3mf$|\.gcode$/i, "").slice(0, 150);
+          get("print-name").value = importedJobName;
+        }
+      }
+      setBatch(records, previous?.edited ?? new Set(), totals);
+      replacementFailed = false;
+      const problems = records.length - loaded.length;
+      if (problems) get("batch-details").open = true;
+      const messages = [["filesLoaded", loaded.length, records.length]];
+      if (plateCount > loaded.length) messages.push(["plateCount", plateCount]);
+      if (!jobImport.edited.has("time") && seconds !== minutes * 60) messages.push("totalTimeRounded");
+      if (duplicates) messages.push(["duplicateCount", duplicates]);
+      if (mode === "append" && incoming.some(entry => entry.stats && previous.records.some(record => record.name === entry.name))) {
+        messages.push("duplicateName");
+      }
+      if (jobImport.edited.size) messages.push("manualValuesKept");
+      const message = setImportStatus(messages);
+      renderBatch();
       render();
+      announcePrices(message);
+      if (replacingFile) get("batch-title").focus();
     }
 
-    for (const id of [...jobNumbers, "print-name"]) {
+    for (const id of jobInputs) {
+      if (id !== "print-name") registerFieldError(get(id));
       get(id).addEventListener("input", () => {
-        if (importPending) {
-          ++activeImport;
-          importPending = false;
-          setImportStatus("Import prerušený úpravou vstupov.");
+        if (cancelImport()) announce(setImportStatus("importCancelled"));
+        undoJob = null;
+        if (id === "print-name") generatedNameKey = "";
+        if (jobImport && printInputs.includes(id)) {
+          const field = id === "hours" || id === "minutes" ? "time" : id;
+          if (!jobImport.edited.has(field)) {
+            jobImport = { ...jobImport, edited: new Set([...jobImport.edited, field]) };
+            setImportStatus("manualProvenance");
+          }
         }
         render();
       });
+      get(id).addEventListener("change", () => {
+        const error = get(`${id}-error`);
+        if (error && !error.hidden) announce(error.textContent);
+        else announcePrices();
+      });
     }
-    get("load-example").addEventListener("click", () => {
-      ++activeImport;
-      importPending = false;
-      importScope = "";
-      get("print-name").value = "Kontrolný príklad";
-      get("grams").value = "100";
-      get("hours").value = "10";
-      get("minutes").value = "0";
-      get("direct-cost").value = "";
-      resetLaborInputs();
-      setImportStatus("");
+
+    get("new-job").addEventListener("click", () => {
+      cancelImport();
+      if (hasJob() || replacementFailed) rememberJob("restorePreviousJob");
+      clearJob();
+      get("file-input").value = "";
+      setImportStatus();
+      renderBatch();
       render();
+      announce(t("newJobCleared"));
+      get("print-name").focus();
+    });
+
+    get("undo-job").addEventListener("click", () => {
+      if (!undoJob) return;
+      cancelImport();
+      jobInputs.forEach((id, index) => { get(id).value = undoJob.values[index]; });
+      get("labor-fields").open = undoJob.laborOpen;
+      get("batch-details").open = undoJob.batchOpen;
+      jobImport = undoJob.imported;
+      importedJobName = undoJob.importedName;
+      generatedNameKey = undoJob.generatedNameKey;
+      offerName = undoJob.offerName;
+      replacementFailed = undoJob.replacementFailed;
+      undoJob = null;
+      refreshGeneratedName();
+      const message = setImportStatus("inputsRestored");
+      renderBatch();
+      render();
+      announcePrices(message);
+      get("new-job").focus();
+    });
+
+    get("keep-manual").addEventListener("click", () => {
+      cancelImport();
+      rememberJob("restoreBatchFiles");
+      jobImport = null;
+      replacementFailed = false;
+      const message = setImportStatus("usingManualValues");
+      renderBatch();
+      render();
+      announcePrices(message);
+      get("print-name").focus();
+    });
+
+    get("use-file-totals").addEventListener("click", () => {
+      cancelImport();
+      rememberJob("restoreManual");
+      setBatch(jobImport.records, new Set());
+      replacementFailed = false;
+      const message = setImportStatus("usingFileTotals");
+      render();
+      announcePrices(message);
+      get("add-files").focus();
+    });
+
+    get("resume-job").addEventListener("click", () => {
+      replacementFailed = false;
+      const message = setImportStatus("usingPreviousJob");
+      render();
+      announcePrices(message);
+      get("print-name").focus();
+    });
+
+    get("load-example").addEventListener("click", () => {
+      cancelImport();
+      const example = { "print-name": t("exampleName"), grams: "100", hours: "10", minutes: "0", quantity: "1" };
+      const alreadyShown = generatedNameKey === "exampleName" && !jobImport && offerName === null && !replacementFailed &&
+        jobInputs.every(id => get(id).value === (example[id] ?? ""));
+      if (alreadyShown) {
+        setImportStatus();
+        render();
+        announcePrices(t("exampleLoaded"));
+        return;
+      }
+      rememberJob("undoExample");
+      clearJob();
+      generatedNameKey = "exampleName";
+      for (const [id, value] of Object.entries(example)) get(id).value = value;
+      setImportStatus();
+      renderBatch();
+      render();
+      announcePrices(t("exampleLoaded"));
     });
 
     const help = get("help");
     const settings = get("settings");
+    const offer = get("quote-preview");
     get("open-help").addEventListener("click", () => help.showModal());
     get("open-settings").addEventListener("click", () => {
       fillSettings();
+      get("settings-announcement").textContent = "";
       settings.showModal();
     });
     get("close-settings").addEventListener("click", () => settings.close());
@@ -856,36 +1579,111 @@
       render();
     });
 
-    const dropzone = get("dropzone");
+    function updateOfferName() {
+      get("offer-name").textContent = get("offer-label").value.trim() || t("genericPrintName");
+    }
+
+    let offerInitialLabel = "";
+    get("open-offer").addEventListener("click", () => {
+      const name = get("print-name").value.trim();
+      const { orderQuantity } = readJob();
+      offerInitialLabel = offerName ?? (name === importedJobName ? "" : name);
+      get("offer-label").value = offerInitialLabel;
+      updateOfferName();
+      get("offer-quantity").textContent = t("offerQuantity", orderQuantity);
+      get("offer-unit").textContent = t("offerUnit", get("commercial-price").textContent);
+      const provisional = provisionalText();
+      get("offer-provisional").textContent = provisional;
+      get("offer-provisional").hidden = !provisional;
+      offer.showModal();
+    });
+    get("offer-label").addEventListener("input", updateOfferName);
+    offer.querySelector("form").addEventListener("submit", () => {
+      const label = get("offer-label").value;
+      if (label === offerInitialLabel) return;
+      offerName = label;
+      undoJob = null;
+      render();
+    });
+
     const fileInput = get("file-input");
-    get("choose-file").addEventListener("click", () => fileInput.click());
+    const dropOverlay = get("file-drop-overlay");
+    let pickerMode = "replace";
+    let pickerTarget = null;
+
+    function chooseFiles(mode, target = null) {
+      pickerMode = mode;
+      pickerTarget = target;
+      fileInput.multiple = mode !== "replace-file";
+      fileInput.click();
+    }
+
+    get("choose-file").addEventListener("click", () => chooseFiles("replace"));
+    get("add-files").addEventListener("click", () => chooseFiles("append"));
     fileInput.addEventListener("change", () => {
-      void importFiles(fileInput.files);
+      void importFiles(fileInput.files, pickerMode, pickerTarget);
       fileInput.value = "";
+      pickerMode = "replace";
+      pickerTarget = null;
+      fileInput.multiple = true;
     });
-    const isFileDrag = event => Array.from(event.dataTransfer.types).includes("Files");
-    document.addEventListener("dragover", event => {
+    const isFileDrag = event => Array.from(event.dataTransfer?.types ?? []).includes("Files");
+    let dragIdleTimer;
+
+    function hideDropOverlay() {
+      clearTimeout(dragIdleTimer);
+      if (dropOverlay.hidden) return;
+      dropOverlay.hidePopover?.();
+      dropOverlay.hidden = true;
+    }
+
+    function showDropOverlay(event) {
       if (!isFileDrag(event)) return;
       event.preventDefault();
-      const inside = dropzone.contains(event.target) && !settings.open && !help.open;
-      dropzone.classList.toggle("dragging", inside);
-      event.dataTransfer.dropEffect = inside ? "copy" : "none";
+      if (help.open || settings.open || offer.open) {
+        event.dataTransfer.dropEffect = "none";
+        hideDropOverlay();
+        return;
+      }
+      event.dataTransfer.dropEffect = "copy";
+      if (dropOverlay.hidden) {
+        dropOverlay.hidden = false;
+        dropOverlay.showPopover?.();
+      }
+      // A drag from outside the browser can end without dispatching dragend on the page.
+      clearTimeout(dragIdleTimer);
+      dragIdleTimer = setTimeout(hideDropOverlay, 1000);
+    }
+
+    window.addEventListener("dragenter", showDropOverlay);
+    window.addEventListener("dragover", showDropOverlay);
+    window.addEventListener("dragleave", event => {
+      if (event.relatedTarget) return;
+      if (event.clientX <= 0 || event.clientX >= innerWidth || event.clientY <= 0 || event.clientY >= innerHeight) hideDropOverlay();
     });
-    dropzone.addEventListener("dragleave", event => {
-      if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove("dragging");
+    window.addEventListener("dragend", hideDropOverlay);
+    window.addEventListener("blur", hideDropOverlay);
+    window.addEventListener("keydown", event => {
+      if (event.key === "Escape") hideDropOverlay();
     });
-    document.addEventListener("drop", event => {
+    window.addEventListener("drop", event => {
       if (!isFileDrag(event)) return;
       event.preventDefault();
-      dropzone.classList.remove("dragging");
-      if (!dropzone.contains(event.target) || settings.open || help.open) return;
+      hideDropOverlay();
+      if (help.open || settings.open || offer.open) return;
       void importFiles(event.dataTransfer.files);
     });
 
     loadConfig();
     initializeSettings();
     initializeBreakdowns();
-    render();
+    localizePage();
+    get("toggle-language").addEventListener("click", () => {
+      language = language === "sk" ? "en" : "sk";
+      saveConfig();
+      localizePage();
+      announcePrices(t("languageChanged"));
+    });
   </script>
 </body>
 </html>
