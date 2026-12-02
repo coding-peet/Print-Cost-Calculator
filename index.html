@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>3D Printing Cost Calculator</title>
+  <style>
+    :root {
+      --primary: #854027;
+      --on-primary: #fff;
+      --primary-container: #f7e5da;
+      --on-primary-container: #673821;
+      --surface: #fff;
+      --background: #f6f4f1;
+      --surface-container: #f8f2ed;
+      --ink: #252321;
+      --muted: #5e5752;
+      --outline: #898078;
+      --line: #e5ded8;
+      --error: #a42a1f;
+      --material: #ba7359;
+      --electricity: #c49b52;
+      --amortization: #796a96;
+      --maintenance: #647f92;
+      --adjustment: #8c785b;
+      --labor: #a66a85;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--background);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .shell { max-width: 1360px; margin-inline: auto; padding-inline: clamp(16px, 3.2vw, 34px); }
+    .app-bar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .bar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .bar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex: 0 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 0.9375rem; font-weight: 700; line-height: 1.25; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border-radius: 13px; background: var(--primary-container); color: var(--primary); }
+    .icon { width: 22px; height: 22px; flex: 0 0 auto; }
+    .button {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; min-width: 48px; padding: 6px 15px; border: 0; border-radius: 9999px;
+      background: transparent; color: var(--primary); font-size: 0.875rem; font-weight: 700;
+      isolation: isolate; text-decoration: none; text-align: center;
+    }
+    .button::before {
+      position: absolute; z-index: -1; content: ""; inset: 4px 0; border-radius: inherit;
+      background: var(--primary-container); border: 1px solid transparent;
+    }
+    .button:hover::before { background: #efdbcc; }
+    .button.outlined::before { background: var(--surface); border-color: var(--outline); }
+    .button.outlined:hover::before { background: var(--surface-container); }
+    .button.filled { color: var(--on-primary); }
+    .button.filled::before { background: var(--primary); }
+    .button.filled:hover::before { background: #70341d; }
+    .button .icon { width: 18px; height: 18px; }
+    .intro { padding-block: clamp(27px, 3.2vw, 44px) 24px; }
+    h1 { font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.09; letter-spacing: -0.04em; }
+    .intro p { margin-top: 12px; color: var(--muted); line-height: 1.55; }
+    .workspace { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; padding-bottom: 40px; }
+    .card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(16px, 2vw, 23px); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    h2 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.02em; }
+    h3 { font-size: 0.975rem; }
+    .stack { display: grid; gap: 15px; }
+    .dropzone {
+      background: var(--surface-container); border: 1px dashed var(--outline); border-radius: 16px;
+      padding: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--on-primary-container);
+    }
+    .dropzone.dragging { border-color: var(--primary); background: var(--primary-container); outline: 2px solid var(--primary); outline-offset: 2px; }
+    .drop-label { flex: 1 1 140px; }
+    .drop-label strong { display: block; font-size: 0.9rem; }
+    .drop-label span, .field-hint, .status { color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
+    .drop-label span { display: block; margin-top: 3px; }
+    .status { overflow-wrap: anywhere; }
+    .import-feedback:has(.status:empty), .field-hint:empty { display: none; }
+    .import-errors { margin: 6px 0 0; padding-inline-start: 19px; color: var(--error); font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .import-errors li + li { margin-top: 4px; }
+    .error { color: var(--error); }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 10px; font-size: 0.9375rem; font-weight: 700; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: grid; min-width: 0; gap: 6px; }
+    .field label { font-size: 0.875rem; color: var(--ink); font-weight: 600; }
+    .control { position: relative; display: flex; align-items: center; min-width: 0; }
+    .control input {
+      width: 100%; min-width: 0; height: 49px; border: 1px solid var(--outline); border-radius: 9px;
+      background: var(--surface); color: var(--ink); padding: 0 11px;
+    }
+    .control input:focus { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .control input[aria-invalid="true"] { border-color: var(--error); outline-color: var(--error); }
+    .control input::placeholder { color: var(--muted); opacity: 1; }
+    .control:has(.unit) input { padding-right: var(--unit-space, 3.2rem); }
+    .unit { position: absolute; right: 11px; pointer-events: none; color: var(--muted); font-size: 0.875rem; white-space: nowrap; }
+    .field-hint { margin-top: 6px; }
+    details { border-top: 1px solid var(--line); padding-top: 4px; }
+    summary { cursor: pointer; min-height: 48px; padding: 13px 3px; border-radius: 6px; font-weight: 700; }
+    details[open] .fields { margin-block: 6px 4px; }
+    .price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .price-card { padding: 0; overflow: clip; }
+    .price-hero {
+      --hero-surface: #faf0e9;
+      --hero-ink: #553626;
+      --hero-muted: #705344;
+      --ring-empty: #e8d8cc;
+      padding: 18px clamp(14px, 1.65vw, 23px) 15px; background: var(--hero-surface); color: var(--hero-ink);
+      text-align: center;
+    }
+    .commercial .price-hero {
+      --hero-surface: #eaf0f7;
+      --hero-ink: #2e4159;
+      --hero-muted: #4e5f75;
+      --ring-empty: #d6e0ec;
+    }
+    .price-hero h2 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
+    .price-subtitle { color: var(--hero-muted); margin-top: 4px; font-size: 0.875rem; overflow-wrap: anywhere; }
+    .price-subtitle:empty { display: none; }
+    .price-rate { color: var(--hero-muted); margin-top: 8px; font-size: 0.875rem; font-weight: 650; }
+    .donut {
+      --segments: var(--ring-empty), var(--ring-empty);
+      background: conic-gradient(var(--segments)); border-radius: 50%; aspect-ratio: 1; width: min(100%, 157px);
+      display: grid; place-items: center; margin: 14px auto 0;
+    }
+    .total {
+      width: 77%; aspect-ratio: 1; background: var(--hero-surface); border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; flex-direction: column; text-align: center;
+      padding: 10px;
+    }
+    .total output { max-width: 100%; font-size: clamp(1rem, 2.2vw, 1.7rem); line-height: 1.06; letter-spacing: -0.045em; font-weight: 750; overflow-wrap: anywhere; }
+    .price-body { padding: 11px clamp(12px, 1.65vw, 21px) 15px; }
+    .price-body p { padding-top: 9px; color: var(--muted); font-size: 0.8125rem; line-height: 1.42; }
+    .breakdown { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    .breakdown td, .breakdown th { padding: 7px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+    .breakdown th { text-align: left; font-weight: 600; }
+    .breakdown td { text-align: right; font-weight: 650; padding-inline-start: 9px; overflow-wrap: anywhere; }
+    .breakdown thead th { color: var(--muted); font-size: 0.8125rem; }
+    .breakdown thead th:not(:first-child) { text-align: right; padding-inline-start: 9px; }
+    .breakdown td.share { color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .swatch { display: inline-block; width: 9px; height: 9px; margin-inline-end: 7px; border-radius: 50%; background: var(--swatch); }
+    .result-note { margin-top: 12px; color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
+    .result-note.error { color: var(--error); }
+    dialog { padding: 0; border: 1px solid var(--line); color: var(--ink); background: var(--surface); width: min(620px, calc(100% - 28px)); max-height: calc(100dvh - 28px); border-radius: 22px; }
+    dialog::backdrop { background: rgb(40 31 27 / 48%); }
+    .dialog-inner { padding: clamp(16px, 4vw, 28px); }
+    .dialog-inner .fields { margin-top: 20px; }
+    .dialog-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 15px; }
+    .dialog-note { font-size: 0.875rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    .dialog-note.error { color: var(--error); }
+    #help { overflow: hidden; }
+    #help-title:focus { outline: none; }
+    .help-inner { display: flex; flex-direction: column; max-height: calc(100dvh - 30px); }
+    .help-content { display: grid; gap: 16px; margin-top: 18px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
+    .help-content:focus-visible { outline-offset: -2px; }
+    .help-content p { margin-top: 6px; color: var(--muted); line-height: 1.5; }
+    .help-content .help-example { border-radius: 12px; padding: 10px 12px; background: var(--surface-container); color: var(--ink); }
+    .help-footer { justify-content: flex-end; flex: 0 0 auto; }
+    output { font-variant-numeric: tabular-nums; }
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); max-width: 810px; margin-inline: auto; }
+      .intro { max-width: 810px; margin-inline: auto; }
+      .total output { font-size: 1.55rem; }
+    }
+    @media (max-width: 580px) {
+      .price-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 430px) {
+      .bar-inner { min-height: 66px; gap: 12px; }
+      .wide-label { display: none; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
+      .fields { gap: 12px; }
+      dialog .fields { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+    <symbol id="icon-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 9l8-4.5M12 12L4 7.5m8 4.5v9" /></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4.4 1.6C12.8 12 12 12.5 12 14m0 3h.01"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h8m5 0h3M4 17h3m5 0h8M12 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0zM7 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z" /></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></symbol>
+  </svg>
+  <header class="app-bar">
+    <div class="shell bar-inner">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><use href="#icon-cube"></use></svg></span>
+        <span>3D Printing Cost Calculator</span>
+      </div>
+      <div class="bar-actions">
+        <button class="button outlined" id="open-help" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Pomoc" title="Pomoc">
+          <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#icon-help"></use></svg>
+          <span class="wide-label">Pomoc</span>
+        </button>
+        <button class="button outlined" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings" aria-label="Nastavenia" title="Nastavenia">
+          <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#icon-settings"></use></svg>
+          <span class="wide-label">Nastavenia</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Koľko stojí výtlačok?</h1>
+      <p>Zadaj spotrebu a čas tlače alebo ich načítaj zo súboru.</p>
+    </div>
+    <div class="workspace">
+      <section class="card" aria-labelledby="inputs-title">
+        <div class="card-header">
+          <h2 id="inputs-title">Vstupy tlače</h2>
+          <button class="button outlined" id="load-example" type="button">Načítať príklad</button>
+        </div>
+        <div class="stack">
+          <div class="dropzone" id="dropzone">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-upload"></use></svg>
+            <div class="drop-label"><strong>Presuň sem súbory</strong><span>Jeden alebo viac súborov 3MF či .gcode</span></div>
+            <button type="button" class="button" id="choose-file">Vybrať súbory</button>
+            <input type="file" id="file-input" accept=".3mf,.gcode" multiple hidden>
+          </div>
+          <div class="import-feedback">
+            <p id="import-status" class="status" role="status"></p>
+            <ul id="import-errors" class="import-errors" hidden></ul>
+          </div>
+
+          <div class="field">
+            <label for="print-name">Názov výtlačku</label>
+            <div class="control"><input id="print-name" placeholder="Napr. držiak na stenu" maxlength="150"></div>
+          </div>
+          <fieldset aria-describedby="material-hint">
+            <legend>Materiál</legend>
+            <div class="fields">
+              <div class="field"><label for="grams">Hmotnosť filamentu</label><div class="control"><input id="grams" inputmode="decimal" placeholder="0" aria-describedby="grams-unit"><span class="unit" id="grams-unit">g</span></div></div>
+              <div class="field"><label for="direct-cost">Cost z PrusaSlicera</label><div class="control"><input id="direct-cost" inputmode="decimal" placeholder="Voliteľné" aria-describedby="direct-cost-unit"><span class="unit" id="direct-cost-unit">€</span></div></div>
+            </div>
+            <p id="material-hint" class="field-hint">Vyplnená hodnota Cost má prednosť pred hmotnosťou.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Čas tlače</legend>
+            <div class="fields">
+              <div class="field"><label for="hours">Hodiny</label><div class="control"><input id="hours" inputmode="numeric" placeholder="0"><span class="unit" aria-hidden="true">h</span></div></div>
+              <div class="field"><label for="minutes">Minúty</label><div class="control"><input id="minutes" inputmode="numeric" placeholder="0"><span class="unit" aria-hidden="true">min</span></div></div>
+            </div>
+          </fieldset>
+          <details id="labor-fields">
+            <summary>Manuálna práca</summary>
+            <div class="fields">
+              <div class="field"><label for="labor-minutes">Čas práce</label><div class="control"><input id="labor-minutes" inputmode="decimal" placeholder="0" aria-describedby="labor-minutes-unit"><span class="unit" id="labor-minutes-unit">min</span></div></div>
+              <div class="field"><label for="labor-rate">Hodinová sadzba práce</label><div class="control"><input id="labor-rate" inputmode="decimal" placeholder="0" aria-describedby="labor-rate-unit"><span class="unit" id="labor-rate-unit">€/h</span></div></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section aria-label="Prehľad ceny">
+        <div class="price-grid">
+          <article class="card price-card" aria-labelledby="hobby-title">
+            <div class="price-hero">
+              <h2 id="hobby-title">Cena hobby</h2>
+              <p class="price-subtitle" id="hobby-subtitle"></p>
+              <div class="donut" id="hobby-donut"><div class="total"><output id="hobby-price" aria-labelledby="hobby-title" aria-live="off">—</output></div></div>
+              <p class="price-rate" id="hobby-rate"></p>
+            </div>
+            <div class="price-body">
+              <table class="breakdown" aria-label="Rozpis ceny hobby">
+                <thead><tr><th scope="col">Položka</th><th scope="col">Cena</th><th scope="col">Podiel</th></tr></thead>
+                <tbody id="hobby-breakdown"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="card price-card commercial" aria-labelledby="commercial-title">
+            <div class="price-hero">
+              <h2 id="commercial-title">Cena</h2>
+              <p class="price-subtitle" id="commercial-subtitle"></p>
+              <div class="donut" id="commercial-donut"><div class="total"><output id="commercial-price" aria-labelledby="commercial-title" aria-live="off">—</output></div></div>
+              <p class="price-rate" id="commercial-rate"></p>
+            </div>
+            <div class="price-body">
+              <table class="breakdown" aria-label="Rozpis ceny">
+                <thead><tr><th scope="col">Položka</th><th scope="col">Cena</th><th scope="col">Podiel</th></tr></thead>
+                <tbody id="commercial-breakdown"></tbody>
+              </table>
+              <p id="price-discount-note" hidden>Podiely v grafe vychádzajú z ceny pred zľavou.</p>
+            </div>
+          </article>
+        </div>
+        <p class="result-note" id="result-note" role="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="dialog-inner">
+      <h2 id="settings-title">Nastavenia kalkulačky</h2>
+      <p id="storage-note" class="dialog-note" role="status"></p>
+      <div id="settings-fields" class="fields"></div>
+      <p id="exact-hobby-rate" class="dialog-note"></p>
+      <div class="dialog-footer">
+        <button class="button outlined" id="reset-settings" type="button">Obnoviť predvolené</button>
+        <button class="button filled" id="close-settings" type="button" autofocus>Hotovo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Built-in help stays available when index.html is opened offline. -->
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dialog-inner help-inner">
+      <h2 id="help-title" tabindex="-1" autofocus>Ako používať kalkulačku</h2>
+      <div class="help-content" id="help-content" role="region" aria-label="Návod" tabindex="0">
+        <section>
+          <h3>Vstupy tlače</h3>
+          <p>Zadaj názov výtlačku, hmotnosť filamentu a čas tlače. Ak vyplníš <strong>Cost z PrusaSlicera</strong>, táto suma sa použije ako cena materiálu. Čas a hodinovú sadzbu manuálnej práce môžeš doplniť pod vstupmi tlače.</p>
+        </section>
+        <section>
+          <h3>Import súborov</h3>
+          <p>Presuň alebo vyber jeden či viac súborov 3MF alebo textových .gcode. Kalkulačka sčíta hmotnosť a čas z načítaných súborov a celkový čas zaokrúhli na minúty. Ak v 3MF chýbajú údaje o tlači, v PrusaSliceri projekt naslicuj a exportuj textový .gcode.</p>
+          <p>Import súbory iba číta. Pri neúplnej dávke uvidíš počet zahrnutých súborov aj dôvod pri každom vynechanom súbore.</p>
+        </section>
+        <section>
+          <h3>Cena hobby a Cena</h3>
+          <p><strong>Cena hobby</strong> pokrýva materiál, elektrinu, amortizáciu tlačiarne a rezervu na údržbu. Náklady na tlačiareň a rezervu kalkulačka rozpočíta podľa predpokladanej životnosti tlačiarne.</p>
+          <p><strong>Cena</strong> zahŕňa cenu hobby, odmenu za tlač a prípadnú manuálnu prácu. Odmena za tlač = (nastavená sadzba za tlač − hobby sadzba) × čas tlače. Pri nižšej nastavenej sadzbe sa zobrazí zľava.</p>
+          <p class="help-example">Pri predvolených nastaveniach stojí 100 g a 10 h tlače <strong>3,075 € hobby</strong>. S odmenou 1,425 € je výsledná cena <strong>4,50 €</strong> bez manuálnej práce.</p>
+        </section>
+        <section>
+          <h3>Nastavenia a uloženie</h3>
+          <p>Nastavenia si prehliadač pamätá lokálne. V dialógu <strong>Nastavenia</strong> ich môžeš obnoviť tlačidlom <strong>Obnoviť predvolené</strong>. Vstupy a importované súbory zostávajú iba v otvorenej stránke.</p>
+        </section>
+      </div>
+      <form class="dialog-footer help-footer" method="dialog">
+        <button class="button filled" type="submit" id="close-help">Hotovo</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script id="core">
+    "use strict";
+
+    const DEFAULTS = Object.freeze({
+      filament: 20, power: 100, electricity: 0.20, printer: 150,
+      lifetime: 4000, maintenance: 200, commercialRate: 0.25
+    });
+
+    function calculate(config, job) {
+      const hours = job.hours + job.minutes / 60;
+      const electricityRate = config.power / 1000 * config.electricity;
+      const amortizationRate = config.printer / config.lifetime;
+      const maintenanceRate = config.maintenance / config.lifetime;
+      const hobbyRate = electricityRate + amortizationRate + maintenanceRate;
+      const material = job.directCost ?? (job.grams / 1000 * config.filament);
+      const electricity = hours * electricityRate;
+      const amortization = hours * amortizationRate;
+      const maintenance = hours * maintenanceRate;
+      const labor = job.laborMinutes / 60 * job.laborRate;
+      const hobby = material + electricity + amortization + maintenance;
+      const commercial = material + hours * config.commercialRate + labor;
+      // The configured print rate replaces the hobby machine rate. The price table shows only their difference as the surcharge.
+      const rateDifference = config.commercialRate - hobbyRate;
+      const rateTolerance = Number.EPSILON * Math.max(config.commercialRate, hobbyRate);
+      const adjustment = Math.abs(rateDifference) <= rateTolerance ? 0 : hours * rateDifference;
+      return { material, electricity, amortization, maintenance, labor, hobbyRate, hobby, commercial, adjustment };
+    }
+
+    function nonnegativeNumber(text) {
+      const normalized = text.trim().replace(/[ \u00a0\u202f]/g, "").replace(",", ".");
+      if (!/^\d+(?:\.\d*)?$|^\.\d+$/.test(normalized)) return null;
+      const number = Number(normalized);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function durationSeconds(text) {
+      const parts = text.trim().toLowerCase().match(/^(?:(\d+)\s*d\s*)?(?:(\d+)\s*h\s*)?(?:(\d+)\s*m\s*)?(?:(\d+)\s*s\s*)?$/);
+      if (!parts || !parts.slice(1).some(Boolean)) return null;
+      const [days, hours, minutes, seconds] = parts.slice(1).map(value => Number(value || 0));
+      const duration = days * 86400 + hours * 3600 + minutes * 60 + seconds;
+      return Number.isSafeInteger(duration) ? duration : null;
+    }
+
+    function gcodeStats(text) {
+      const total = text.match(/^;[ \t]*total filament used \[g\][ \t]*[:=]([^\r\n]+)/im);
+      const byExtruder = text.match(/^;[ \t]*filament (?:used )?\[g\][ \t]*[:=]([^\r\n]+)/im);
+      const values = byExtruder?.[1].trim().split(/[,;]/).map(nonnegativeNumber);
+      const normal = text.match(/^;[ \t]*estimated printing time[ \t]*(?:\(normal mode\))?[ \t]*[:=]([^\r\n]+)/im);
+      const orca = text.match(/^;[^\r\n]*?\btotal estimated time[ \t]*:[ \t]*([^;\r\n]+)/im);
+      const silent = text.match(/^;[ \t]*estimated printing time[ \t]*\(silent mode\)[ \t]*[:=]([^\r\n]+)/im);
+      const grams = (total ? nonnegativeNumber(total[1]) : null)
+        ?? (values?.every(value => value !== null) ? values.reduce((sum, value) => sum + value, 0) : null);
+      const timeLine = normal ?? orca ?? silent;
+      return { grams, seconds: timeLine ? durationSeconds(timeLine[1]) : null };
+    }
+  </script>
+  <script>
+    "use strict";
+
+    const MB = 1024 * 1024;
+    const archiveError = () => new Error("Súbor 3MF je poškodený alebo používa nepodporovaný formát ZIP.");
+
+    async function zipEntries(file) {
+      const tailOffset = Math.max(0, file.size - 65557);
+      const tail = new DataView(await file.slice(tailOffset).arrayBuffer());
+      let end = tail.byteLength - 22;
+      while (end >= 0) {
+        if (tail.getUint32(end, true) === 0x06054b50 &&
+            end + 22 + tail.getUint16(end + 20, true) === tail.byteLength) break;
+        end--;
+      }
+      if (end < 0) throw archiveError();
+
+      const count = tail.getUint16(end + 10, true);
+      const size = tail.getUint32(end + 12, true);
+      const start = tail.getUint32(end + 16, true);
+      if (tail.getUint16(end + 4, true) || tail.getUint16(end + 6, true) ||
+          tail.getUint16(end + 8, true) !== count || count === 65535 ||
+          size > 16 * MB || start + size > tailOffset + end) throw archiveError();
+
+      const buffer = await file.slice(start, start + size).arrayBuffer();
+      const directory = new DataView(buffer);
+      const entries = [];
+      const decoder = new TextDecoder();
+      let position = 0;
+      for (let index = 0; index < count; index++) {
+        if (position + 46 > size || directory.getUint32(position, true) !== 0x02014b50) throw archiveError();
+        const nameLength = directory.getUint16(position + 28, true);
+        const next = position + 46 + nameLength + directory.getUint16(position + 30, true)
+          + directory.getUint16(position + 32, true);
+        if (next > size) throw archiveError();
+        const name = decoder.decode(new Uint8Array(buffer, position + 46, nameLength));
+        entries.push({
+          name, flags: directory.getUint16(position + 8, true), method: directory.getUint16(position + 10, true),
+          compressedSize: directory.getUint32(position + 20, true), size: directory.getUint32(position + 24, true),
+          offset: directory.getUint32(position + 42, true), dataEnd: start
+        });
+        position = next;
+      }
+      return entries;
+    }
+
+    async function readZipText(file, entry, maxSize) {
+      if (entry.size > maxSize || entry.compressedSize > maxSize) {
+        throw new Error("Údaje o tlači v súbore 3MF sú príliš veľké na import.");
+      }
+      if (entry.flags & 1 || entry.offset + 30 > entry.dataEnd) throw archiveError();
+      const header = new DataView(await file.slice(entry.offset, entry.offset + 30).arrayBuffer());
+      if (header.getUint32(0, true) !== 0x04034b50 || header.getUint16(8, true) !== entry.method) throw archiveError();
+      const start = entry.offset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
+      const end = start + entry.compressedSize;
+      if (end > entry.dataEnd) throw archiveError();
+
+      const compressed = file.slice(start, end);
+      if (entry.method === 0 && entry.size === entry.compressedSize) return compressed.text();
+      if (entry.method !== 8) throw archiveError();
+      let inflated;
+      try {
+        inflated = new DecompressionStream("deflate-raw");
+      } catch {
+        throw new Error("Na čítanie komprimovaného 3MF použi aktuálny prehliadač.");
+      }
+      const reader = compressed.stream().pipeThrough(inflated).getReader();
+      const decoder = new TextDecoder();
+      let length = 0;
+      let text = "";
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          length += value.byteLength;
+          if (length > entry.size) throw archiveError();
+          text += decoder.decode(value, { stream: true });
+        }
+        if (length !== entry.size) throw archiveError();
+        return text + decoder.decode();
+      } catch {
+        await reader.cancel().catch(() => {});
+        throw archiveError();
+      }
+    }
+
+    function plateStats(text) {
+      const document = new DOMParser().parseFromString(text, "application/xml");
+      if (document.querySelector("parsererror")) return [];
+      return Array.from(document.querySelectorAll("plate"), plate => {
+        const metadata = key => plate.querySelector(`:scope > metadata[key="${key}"]`)?.getAttribute("value") ?? "";
+        const seconds = nonnegativeNumber(metadata("prediction"));
+        const weight = nonnegativeNumber(metadata("weight"));
+        const weights = Array.from(plate.querySelectorAll(":scope > filament"), filament =>
+          nonnegativeNumber(filament.getAttribute("used_g") ?? ""));
+        const grams = weight ?? (weights.length && weights.every(value => value !== null)
+          ? weights.reduce((sum, value) => sum + value, 0) : null);
+        return { grams, seconds };
+      }).filter(plate => plate.grams !== null || plate.seconds !== null);
+    }
+
+    function mergePlates(plates) {
+      return {
+        grams: plates.reduce((sum, plate) => sum + plate.grams, 0),
+        seconds: plates.reduce((sum, plate) => sum + plate.seconds, 0),
+        plateCount: plates.length
+      };
+    }
+
+    function hasStats(result) {
+      return Number.isFinite(result.grams) && Number.isFinite(result.seconds);
+    }
+
+    async function importStats(file) {
+      if (/\.gcode$/i.test(file.name)) {
+        const first = await file.slice(0, MB).text();
+        const last = file.size > MB ? await file.slice(-MB).text() : "";
+        const stats = gcodeStats(first + "\n" + last);
+        if (hasStats(stats)) return { ...stats, plateCount: 1 };
+        throw new Error("V G-code chýba hmotnosť filamentu alebo odhad času tlače.");
+      }
+
+      const entries = await zipEntries(file);
+      const summary = entries.find(entry => /^metadata\/slice_info\.config$/i.test(entry.name));
+      const plates = summary ? plateStats(await readZipText(file, summary, 2 * MB)) : [];
+      const gcodes = entries.filter(entry => /\.gcode$/i.test(entry.name));
+      // The plate summary and embedded G-code can describe the same beds.
+      if (plates.length && plates.length >= gcodes.length && plates.every(hasStats)) return mergePlates(plates);
+      if (gcodes.length && gcodes.length >= plates.length) {
+        const stats = [];
+        for (const entry of gcodes) stats.push(gcodeStats(await readZipText(file, entry, 96 * MB)));
+        if (stats.every(hasStats)) return mergePlates(stats);
+      }
+      throw new Error("V 3MF chýbajú údaje o hmotnosti alebo čase tlače. Naslicuj projekt v PrusaSliceri a sem vlož exportovaný textový .gcode alebo zadaj údaje ručne.");
+    }
+
+    const get = id => document.getElementById(id);
+    const storageKey = "3d-printing-cost-calculator.settings.v1";
+    const currencyOptions = { style: "currency", currency: "EUR", maximumFractionDigits: 3 };
+    const money = new Intl.NumberFormat("sk-SK", currencyOptions);
+    const detailMoney = new Intl.NumberFormat("sk-SK", { ...currencyOptions, maximumFractionDigits: 4 });
+    const percent = new Intl.NumberFormat("sk-SK", { style: "percent", maximumFractionDigits: 1 });
+    const amount = new Intl.NumberFormat("sk-SK", { useGrouping: false, maximumFractionDigits: 10 });
+    const configuration = [
+      ["filament", "Cena filamentu", "€/kg", "4.4rem"],
+      ["power", "Priemerný príkon tlačiarne", "W"],
+      ["electricity", "Cena elektriny", "€/kWh", "4.8rem"],
+      ["printer", "Obstarávacia cena tlačiarne", "€"],
+      ["lifetime", "Predpokladaná životnosť", "h"],
+      ["maintenance", "Rezerva na budúcu údržbu", "€"],
+      ["commercialRate", "Sadzba za tlač", "€/h"]
+    ];
+    const types = {
+      material: "Materiál", electricity: "Elektrina", amortization: "Amortizácia",
+      maintenance: "Údržba", adjustment: "Odmena za tlač", labor: "Manuálna práca"
+    };
+    const baseParts = ["material", "electricity", "amortization", "maintenance"];
+    const costBreakdowns = {
+      hobby: baseParts,
+      commercial: [...baseParts, "adjustment", "labor"]
+    };
+    const rows = {};
+    const jobNumbers = ["grams", "direct-cost", "hours", "minutes", "labor-minutes", "labor-rate"];
+    let config = { ...DEFAULTS };
+    let storageAvailable = true;
+    let activeImport = 0;
+    let importPending = false;
+    let importScope = "";
+
+    function validSetting(key, value) {
+      return Number.isFinite(value) && value >= 0 && (key !== "lifetime" || value > 0);
+    }
+
+    function loadConfig() {
+      let raw;
+      try {
+        raw = localStorage.getItem(storageKey);
+      } catch {
+        storageAvailable = false;
+        return;
+      }
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        for (const [key] of configuration) {
+          if (validSetting(key, saved?.[key])) config[key] = saved[key];
+        }
+      } catch {
+        // Invalid data falls back to the defaults.
+      }
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(config));
+        storageAvailable = true;
+      } catch {
+        storageAvailable = false;
+      }
+    }
+
+    function updateStorageNote() {
+      const invalid = get("settings-fields").querySelector('[aria-invalid="true"]');
+      const note = get("storage-note");
+      note.textContent = invalid
+        ? "Zadaj nezáporné číslo a životnosť väčšiu ako nula."
+        : storageAvailable ? "Zmeny sa ukladajú automaticky v tomto prehliadači."
+          : "Ukladanie je v tomto prehliadači nedostupné. Zmeny platia počas otvorenia stránky.";
+      note.classList.toggle("error", Boolean(invalid) || !storageAvailable);
+    }
+
+    function fillSettings() {
+      for (const [key] of configuration) {
+        const field = get(`setting-${key}`);
+        field.value = String(config[key]).replace(".", ",");
+        field.removeAttribute("aria-invalid");
+      }
+      updateStorageNote();
+    }
+
+    function initializeSettings() {
+      for (const [key, label, unit, space] of configuration) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "field";
+        wrapper.innerHTML = `<label for="setting-${key}">${label}</label>
+          <div class="control"><input id="setting-${key}" inputmode="decimal" aria-describedby="unit-${key} storage-note">
+          <span class="unit" id="unit-${key}">${unit}</span></div>`;
+        if (space) wrapper.style.setProperty("--unit-space", space);
+        get("settings-fields").append(wrapper);
+        const field = get(`setting-${key}`);
+        field.addEventListener("input", () => {
+          const value = nonnegativeNumber(field.value);
+          const valid = validSetting(key, value);
+          if (valid) {
+            field.removeAttribute("aria-invalid");
+            config[key] = value;
+            saveConfig();
+            render();
+          } else {
+            field.setAttribute("aria-invalid", "true");
+          }
+          updateStorageNote();
+        });
+      }
+      fillSettings();
+    }
+
+    function readJob() {
+      const values = {};
+      let invalid = false;
+      let hasInput = false;
+      const directEntered = Boolean(get("direct-cost").value.trim());
+      for (const id of jobNumbers) {
+        const field = get(id);
+        const entered = Boolean(field.value.trim()) && !(id === "grams" && directEntered);
+        hasInput ||= entered;
+        const value = entered ? nonnegativeNumber(field.value) : null;
+        const bad = entered && (value === null ||
+          ((id === "minutes" || id === "hours") && !Number.isSafeInteger(value)) ||
+          (id === "minutes" && value > 59));
+        if (bad) field.setAttribute("aria-invalid", "true");
+        else field.removeAttribute("aria-invalid");
+        invalid ||= bad;
+        values[id] = value;
+      }
+      return { invalid, hasInput, grams: values.grams ?? 0, directCost: values["direct-cost"],
+        hours: values.hours ?? 0, minutes: values.minutes ?? 0,
+        laborMinutes: values["labor-minutes"] ?? 0, laborRate: values["labor-rate"] ?? 0 };
+    }
+
+    function initializeBreakdowns() {
+      for (const [quote, parts] of Object.entries(costBreakdowns)) {
+        rows[quote] = parts.map(type => {
+          const row = get(`${quote}-breakdown`).insertRow();
+          const label = document.createElement("th");
+          label.scope = "row";
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          swatch.setAttribute("aria-hidden", "true");
+          swatch.style.setProperty("--swatch", `var(--${type})`);
+          const labelText = document.createTextNode(types[type]);
+          label.append(swatch, labelText);
+          row.append(label);
+          const price = row.insertCell();
+          const share = row.insertCell();
+          share.className = "share";
+          return { type, labelText, price, share };
+        });
+      }
+    }
+
+    function renderBreakdown(quote, costs) {
+      const parts = rows[quote];
+      // A discount reduces the quoted total. The ring shows the relative shares of the positive line items.
+      const total = costs ? parts.reduce((sum, { type }) => sum + Math.max(0, costs[type]), 0) : 0;
+      const coloredParts = [];
+      for (const { type, labelText, price, share } of parts) {
+        const value = costs?.[type] ?? 0;
+        if (type === "adjustment") labelText.data = value < 0 ? "Zľava zo sadzby tlače" : types[type];
+        price.textContent = costs ? detailMoney.format(value) : "—";
+        const fraction = total > 0 && value >= 0 ? value / total : null;
+        share.textContent = fraction === null ? "—" : percent.format(fraction);
+        if (fraction > 0) coloredParts.push({ color: `var(--${type})`, fraction });
+      }
+      let start = 0;
+      const segments = coloredParts.flatMap(({ color, fraction }, index) => {
+        const end = index === coloredParts.length - 1 ? 100 : Math.min(100, start + fraction * 100);
+        const stops = [`${color} ${start}%`, `${color} ${end}%`];
+        start = end;
+        return stops;
+      });
+      get(`${quote}-donut`).style.setProperty("--segments", segments.length ? segments.join(", ") : "var(--ring-empty), var(--ring-empty)");
+    }
+
+    function render() {
+      const job = readJob();
+      const costs = calculate(config, job);
+      const overflow = Object.values(costs).some(value => !Number.isFinite(value));
+      const canShow = job.hasInput && !job.invalid && !overflow;
+      const subtitle = [get("print-name").value.trim(), importScope].filter(Boolean).join(" · ");
+      get("hobby-subtitle").textContent = subtitle;
+      get("commercial-subtitle").textContent = subtitle;
+      get("hobby-rate").textContent = Number.isFinite(costs.hobbyRate) ? `${detailMoney.format(costs.hobbyRate)}/h tlače` : "—";
+      get("commercial-rate").textContent = `${detailMoney.format(config.commercialRate)}/h tlače`;
+      get("exact-hobby-rate").textContent = Number.isFinite(costs.hobbyRate)
+        ? `Hobby sadzba ${detailMoney.format(costs.hobbyRate)}/h`
+        : "Hobby sadzba je mimo rozsahu.";
+
+      for (const quote of Object.keys(costBreakdowns)) {
+        get(`${quote}-price`).textContent = canShow ? money.format(costs[quote]) : "—";
+        renderBreakdown(quote, canShow ? costs : null);
+      }
+      get("price-discount-note").hidden = !canShow || costs.adjustment >= 0;
+      const note = get("result-note");
+      note.textContent = job.invalid ? "Skontroluj označené polia. Čas tlače zadaj v celých hodinách a v minútach od 0 do 59."
+        : overflow ? "Zadané hodnoty sú mimo rozsahu výpočtu." : "";
+      note.classList.toggle("error", job.invalid || overflow);
+    }
+
+    function setImportStatus(message, errors = []) {
+      const status = get("import-status");
+      status.textContent = message;
+      status.classList.toggle("error", errors.length > 0);
+      const list = get("import-errors");
+      list.replaceChildren(...errors.map(error => {
+        const item = document.createElement("li");
+        item.textContent = error;
+        return item;
+      }));
+      list.hidden = !errors.length;
+    }
+
+    async function importFiles(selection) {
+      const files = Array.from(selection);
+      if (!files.length) return;
+      const sequence = ++activeImport;
+      importPending = true;
+      setImportStatus("Načítavam údaje o tlači…");
+      const errors = [];
+      let loaded = 0;
+      let grams = 0;
+      let seconds = 0;
+      let plateCount = 0;
+      // Files stay in this read-only import. Only aggregate values enter the calculator.
+      for (const file of files) {
+        try {
+          if (!/\.(3mf|gcode)$/i.test(file.name)) throw new Error("Podporované formáty sú 3MF a textový .gcode.");
+          const result = await importStats(file);
+          grams += result.grams;
+          seconds += result.seconds;
+          plateCount += result.plateCount;
+          loaded++;
+        } catch (error) {
+          errors.push(`${file.name} — ${error.message}`);
+        }
+        if (sequence !== activeImport) return;
+      }
+      importPending = false;
+      if (!loaded) {
+        setImportStatus("Import zlyhal. Zostali predchádzajúce vstupy.", errors);
+        return;
+      }
+      if (!Number.isFinite(grams) || !Number.isSafeInteger(Math.round(seconds / 60))) {
+        setImportStatus("Import zlyhal. Súčet je mimo rozsahu výpočtu.", errors);
+        return;
+      }
+
+      // Sum the original durations before rounding so per-file rounding cannot accumulate.
+      const minutes = Math.round(seconds / 60);
+      const batch = files.length > 1;
+      importScope = batch ? `${loaded} z ${files.length} súborov` : "";
+      get("print-name").value = batch ? "Dávka tlače"
+        : files[0].name.replace(/(?:\.gcode)?\.3mf$|\.gcode$/i, "").slice(0, 150);
+      get("grams").value = amount.format(grams);
+      get("direct-cost").value = "";
+      get("hours").value = Math.floor(minutes / 60);
+      get("minutes").value = minutes % 60;
+      get("labor-minutes").value = "";
+      get("labor-rate").value = "";
+      const imported = batch ? `Do výpočtu zahrnuté súbory: ${importScope}.` : "Údaje o tlači načítané.";
+      const plates = plateCount > loaded ? ` Počet podložiek: ${plateCount}.` : "";
+      const rounded = seconds === minutes * 60 ? "" : " Celkový čas zaokrúhlený na minúty.";
+      setImportStatus(imported + plates + rounded, errors);
+      render();
+    }
+
+    for (const id of [...jobNumbers, "print-name"]) {
+      get(id).addEventListener("input", () => {
+        if (importPending) {
+          ++activeImport;
+          importPending = false;
+          setImportStatus("Import prerušený úpravou vstupov.");
+        }
+        render();
+      });
+    }
+    get("load-example").addEventListener("click", () => {
+      ++activeImport;
+      importPending = false;
+      importScope = "";
+      get("print-name").value = "Kontrolný príklad";
+      get("grams").value = "100";
+      get("hours").value = "10";
+      get("minutes").value = "0";
+      get("direct-cost").value = "";
+      get("labor-minutes").value = "";
+      get("labor-rate").value = "";
+      setImportStatus("");
+      render();
+    });
+
+    const help = get("help");
+    const settings = get("settings");
+    get("open-help").addEventListener("click", () => help.showModal());
+    get("open-settings").addEventListener("click", () => {
+      fillSettings();
+      settings.showModal();
+    });
+    get("close-settings").addEventListener("click", () => settings.close());
+    get("reset-settings").addEventListener("click", () => {
+      config = { ...DEFAULTS };
+      fillSettings();
+      saveConfig();
+      updateStorageNote();
+      render();
+    });
+
+    const dropzone = get("dropzone");
+    const fileInput = get("file-input");
+    get("choose-file").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      void importFiles(fileInput.files);
+      fileInput.value = "";
+    });
+    const isFileDrag = event => Array.from(event.dataTransfer.types).includes("Files");
+    document.addEventListener("dragover", event => {
+      if (!isFileDrag(event)) return;
+      event.preventDefault();
+      const inside = dropzone.contains(event.target) && !settings.open && !help.open;
+      dropzone.classList.toggle("dragging", inside);
+      event.dataTransfer.dropEffect = inside ? "copy" : "none";
+    });
+    dropzone.addEventListener("dragleave", event => {
+      if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove("dragging");
+    });
+    document.addEventListener("drop", event => {
+      if (!isFileDrag(event)) return;
+      event.preventDefault();
+      dropzone.classList.remove("dragging");
+      if (!dropzone.contains(event.target) || settings.open || help.open) return;
+      void importFiles(event.dataTransfer.files);
+    });
+
+    loadConfig();
+    initializeSettings();
+    initializeBreakdowns();
+    render();
+  </script>
+</body>
+</html>
